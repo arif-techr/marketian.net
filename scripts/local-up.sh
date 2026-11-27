@@ -105,6 +105,8 @@ if new_env sites/sms; then
   set_kv $env CSRF_TRUSTED_ORIGINS http://sms.localhost
   set_kv $env ACCOUNTS_URL http://accounts.localhost
 fi
+# The SMS API can't reach *.localhost names from its container; it goes through the proxy.
+[ -n "$(get_kv sites/sms/.env ACCOUNTS_INTERNAL_URL)" ] || set_kv sites/sms/.env ACCOUNTS_INTERNAL_URL http://proxy
 
 if [ -n "$admin_email" ]; then
   for env in sites/marketian/.env sites/metadata/.env sites/links/.env sites/tracking/web/.env; do
@@ -128,7 +130,7 @@ for attempt in $(seq 1 30); do
   docker compose exec -T accounts python manage.py check >/dev/null 2>&1 && break
   sleep 2
 done
-for pair in marketian:sites/marketian metadata:sites/metadata links:sites/links wa:sites/wa tracking:sites/tracking/web; do
+for pair in marketian:sites/marketian metadata:sites/metadata links:sites/links wa:sites/wa tracking:sites/tracking/web sms:sites/sms; do
   name="${pair%%:*}" env="${pair#*:}/.env"
   [ -z "$(get_kv "$env" MARKETIAN_CLIENT_ID)" ] || continue
   out=$(docker compose exec -T accounts python manage.py register_product "$name" "http://$name.localhost" 2>/dev/null \
@@ -144,7 +146,8 @@ if ! docker compose up -d --build --remove-orphans; then
   echo "==> Some services were slow to start: trying once more"
   docker compose up -d --remove-orphans
 fi
-docker compose exec -T proxy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || true
+# Restart, not reload: an edited Caddyfile is a new file, which a running container does not see.
+docker compose restart proxy >/dev/null
 docker compose ps
 
 cat <<MSG

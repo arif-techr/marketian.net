@@ -41,7 +41,7 @@ Legend: ⬜ to do · 🟡 in progress · ✅ done
 | ID | Task | Done when |
 |---|---|---|
 | ✅ S0.1 | Source into the repo: panel → `sites/sms/web`, Laravel API → `sites/sms/laravel` (reference until Django passes its tests), docs → `sites/sms/docs`. Left out: agent folders, its CI, its MariaDB compose. Not in the root compose; Caddy block commented out | Done 2026-11-17 |
-| ✅ S0.2 | Contract list: every endpoint with method, auth, permission, flags, rate limit and Laravel action, generated from Laravel's own route table. Response shapes: the API reference | `sites/sms/api/docs/contract.md` + `contract.json` (253 endpoints: 133 session, 89 staff, 20 public, 7 API key, 4 provider callbacks) |
+| ✅ S0.2 | Contract list: every endpoint with method, auth, permission, flags, rate limit and Laravel action, generated from Laravel's own route table. Response shapes: the API reference | `sites/sms/api/docs/contract.md` + `contract.json` (254 endpoints: 133 session, 89 staff, 21 public, 7 API key, 4 provider callbacks) |
 | ⬜ S0.3 | `register_product sms https://sms.marketian.net` (local first). The database is the `sms-db` container, so no `create-db.sh` | Credentials in `.env` |
 
 ### S1: Django foundation (≈ 4 days)

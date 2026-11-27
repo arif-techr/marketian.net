@@ -78,6 +78,7 @@ export const en = {
     loginTitle: "Sign in to your account",
     loginSubtitle: "Welcome back. Enter your details to continue.",
     continueWithGoogle: "Continue with Google",
+    continueWithMarketian: "Continue with Marketian account",
     orDivider: "or",
     registerTitle: "Create your account",
     registerSubtitle: "Start with a free account. Pay only for the messages you send.",

@@ -80,6 +80,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('login', [AuthController::class, 'login'])->name('login');
         Route::get('providers', [GoogleAuthController::class, 'providers'])->name('providers');
         Route::post('google', [GoogleAuthController::class, 'signIn'])->name('google');
+        Route::post('marketian', [GoogleAuthController::class, 'marketianSignIn'])->name('marketian');
         Route::middleware('ratelimit:password_reset_per_ip')->group(function (): void {
             Route::post('email/verify', [AuthController::class, 'verifyEmail'])->name('verify-email');
             Route::post('verify-email', [AuthController::class, 'verifyEmail'])->name('verify-email.alias');

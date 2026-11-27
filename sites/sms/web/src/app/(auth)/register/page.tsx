@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { RegisterForm } from "@/features/auth/components/auth-forms";
 import { GoogleButton } from "@/features/auth/components/google-button";
 import { googleProvider } from "@/features/auth/google";
+import { MarketianButton } from "@/features/auth/components/marketian-button";
+import { marketianProvider } from "@/features/auth/marketian";
 import { registrationOpen } from "@/features/auth/service";
 import { Alert } from "@/components/ui/misc";
 import { getSession } from "@/lib/auth/session";
@@ -14,7 +16,7 @@ export const metadata = pageMetadata({ title: "Create an account", description: 
 export default async function RegisterPage() {
   if (await getSession()) redirect("/dashboard");
   const { t } = await getT();
-  const google = await googleProvider();
+  const [google, marketian] = await Promise.all([googleProvider(), marketianProvider()]);
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">{t.auth.registerTitle}</h1>
@@ -22,6 +24,7 @@ export default async function RegisterPage() {
       <div className="mt-8">
         {registrationOpen() ? (
           <>
+            {marketian && <MarketianButton label={t.auth.continueWithMarketian} divider={google ? undefined : t.auth.orDivider} />}
             {google && <GoogleButton label={t.auth.continueWithGoogle} divider={t.auth.orDivider} />}
             <RegisterForm />
           </>

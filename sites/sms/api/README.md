@@ -5,7 +5,7 @@ the Laravel API in `../laravel` and must answer the same `/api/v1` contract, so 
 in `../web` keeps working unchanged. Plan and task list: [Project Planning/08-sms-plan.md](../../../Project%20Planning/08-sms-plan.md).
 
 **Status:** foundation only. The 45 tables, the response envelope, error codes and `/api/v1/health`
-exist; [docs/contract.md](docs/contract.md) lists the 253 endpoints still to build (progress is in
+exist; [docs/contract.md](docs/contract.md) lists the 254 endpoints still to build (progress is in
 `docs/contract.json`, `"done": true`).
 
 ## Layout
@@ -49,7 +49,7 @@ docker run --rm --network sms-test -e DEBUG=True -e POSTGRES_DB=sms -e POSTGRES_
 docker stop sms-pgtest && docker network rm sms-test
 ```
 
-The test run prints `[contract] N of 253 endpoints done`.
+The test run prints `[contract] N of 254 endpoints done`.
 
 ## Conventions
 

@@ -80,6 +80,11 @@ services:
   sms-laravel:
     <<: *laravel
     restart: unless-stopped
+    networks:
+      - sms-private
+      - sms-data
+      # Signing in talks to accounts.marketian.net, which the proxy answers on this network.
+      - web-proxy
     depends_on:
       sms-laravel-setup: { condition: service_completed_successfully }
 

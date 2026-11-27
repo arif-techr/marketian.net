@@ -40,6 +40,10 @@ account. Not yet clicked through by hand: signing up and signing in to each prod
 
 `sites/sms` was synced with hivesms-lab `mz-sms-vps` and renamed to **Marketian SMS** in the panel.
 
+**SMS sign-in (27 Nov):** people can register an SMS email and password, or use "Continue with
+Marketian account"; both reach the same SMS account (matched on the verified email). Works in local
+Docker. Details: `sites/sms/README.md`, "Sign-in".
+
 ## Before the next deploy (admin pages now use the Marketian account)
 
 The admin pages (`/admin/`) of the portfolio, metadata and links no longer have a password form. Do this on
@@ -96,7 +100,7 @@ Before using the admin pages: your own email must be verified on accounts. Until
 ## Being built
 
 - **Marketian SMS** (`sites/sms`, not live): Next.js panel + a new Django API on PostgreSQL with Marketian
-  sign-in, replacing the Laravel reference. Done: S0 (source, 253-endpoint contract) and S1.1–S1.2
+  sign-in, replacing the Laravel reference. Done: S0 (source, 254-endpoint contract) and S1.1–S1.2
   (Django foundation, 45 tables). **Next: S1.3** sessions + Marketian sign-in, then S1.4 organisations and roles.
 - **Tracking** (`sites/tracking`, not live): dashboard back end W1–W10 done. Next: W11–W17 dashboard pages.
 

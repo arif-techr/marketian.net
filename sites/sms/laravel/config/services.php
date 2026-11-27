@@ -19,6 +19,17 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET', ''),
     ],
 
+    // The Marketian account (accounts.marketian.net). The client id and secret come from the
+    // accounts command `register_product sms <panel url>`.
+    'marketian' => [
+        'accounts_url' => env('ACCOUNTS_URL', ''),
+        // Only where this server can't reach ACCOUNTS_URL itself (http://accounts.localhost on a PC:
+        // PHP sends every *.localhost name to itself). Empty = ACCOUNTS_URL.
+        'internal_url' => env('ACCOUNTS_INTERNAL_URL', ''),
+        'client_id' => env('MARKETIAN_CLIENT_ID', ''),
+        'client_secret' => env('MARKETIAN_CLIENT_SECRET', ''),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

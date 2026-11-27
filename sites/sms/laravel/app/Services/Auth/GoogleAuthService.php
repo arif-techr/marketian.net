@@ -59,10 +59,22 @@ class GoogleAuthService
         }
 
         $profile = $this->exchange($code, $codeVerifier);
-        $email = strtolower(trim($profile['email']));
+
+        return $this->signInVerified($profile['email'], $profile['name'], 'google', $ip, $userAgent);
+    }
+
+    /**
+     * Signs in (or creates) the account for an email its provider has verified. Shared with the
+     * Marketian account sign-in (MarketianAuthService); $method is recorded in the audit log.
+     *
+     * @return array{user: User, organizationId: ?string, created: bool}
+     */
+    public function signInVerified(string $email, string $name, string $method, ?string $ip, ?string $userAgent): array
+    {
+        $email = strtolower(trim($email));
         $user = User::withTrashed()->where('email', $email)->first();
         if (! $user) {
-            return $this->createAccount($email, $profile['name'], $ip, $userAgent);
+            return $this->createAccount($email, $name, $method, $ip, $userAgent);
         }
 
         if ($user->trashed() || $user->status->value === 'SUSPENDED') {
@@ -76,12 +88,12 @@ class GoogleAuthService
         $changes = ['failedLoginCount' => 0, 'lockedUntil' => null, 'lastLoginAt' => now()];
         if (! $user->emailVerifiedAt) {
             // Someone could have registered this address without owning it, then waited for the real
-            // owner to arrive. Google proves ownership, so end any access the earlier sign-up holds.
+            // owner to arrive. The provider proves ownership, so end any access the earlier sign-up holds.
             $changes += ['emailVerifiedAt' => now(), 'passwordHash' => $this->hasher->hash(Crypto::randomToken(32)), 'passwordChangedAt' => now()];
             $this->sessions->revokeAllForUser($user->id);
         }
         $user->forceFill($changes)->save();
-        $this->audit->log('auth.login', ['type' => 'USER', 'userId' => $user->id], metadata: ['method' => 'google'], ip: $ip, userAgent: $userAgent);
+        $this->audit->log('auth.login', ['type' => 'USER', 'userId' => $user->id], metadata: ['method' => $method], ip: $ip, userAgent: $userAgent);
 
         return ['user' => $user, 'organizationId' => $this->sessions->defaultOrganizationFor($user->id), 'created' => false];
     }
@@ -127,7 +139,7 @@ class GoogleAuthService
     }
 
     /** @return array{user: User, organizationId: string, created: bool} */
-    private function createAccount(string $email, string $name, ?string $ip, ?string $userAgent): array
+    private function createAccount(string $email, string $name, string $method, ?string $ip, ?string $userAgent): array
     {
         if (! config('smsflow.features.registration_open')) {
             throw new AppException(ErrorCode::FEATURE_DISABLED, 'Registration is currently closed. Contact sales to open an account.');
@@ -141,10 +153,10 @@ class GoogleAuthService
         $passwordHash = $this->hasher->hash(Crypto::randomToken(32));
         try {
             $this->provisioner->ensurePermissionCatalogue();
-            [$user, $org] = DB::transaction(function () use ($email, $displayName, $passwordHash, $ip, $userAgent) {
+            [$user, $org] = DB::transaction(function () use ($email, $displayName, $passwordHash, $method, $ip, $userAgent) {
                 $user = User::query()->forceCreate(['name' => $displayName, 'email' => $email, 'passwordHash' => $passwordHash, 'emailVerifiedAt' => now(), 'lastLoginAt' => now()]);
                 $org = $this->provisioner->createOrganizationWithOwner($displayName, $user->id)['organization'];
-                $this->audit->log('auth.register', ['type' => 'USER', 'userId' => $user->id], $org->id, metadata: ['method' => 'google'], ip: $ip, userAgent: $userAgent);
+                $this->audit->log('auth.register', ['type' => 'USER', 'userId' => $user->id], $org->id, metadata: ['method' => $method], ip: $ip, userAgent: $userAgent);
 
                 return [$user, $org];
             });
@@ -152,7 +164,7 @@ class GoogleAuthService
             if (($e->errorInfo[1] ?? null) === 1062) {
                 throw new AppException(ErrorCode::CONFLICT, 'This email was just registered. Please try signing in again.');
             }
-            Log::error('google registration failed', ['error' => $e->getMessage()]);
+            Log::error($method.' registration failed', ['error' => $e->getMessage()]);
             throw new AppException(ErrorCode::INTERNAL_ERROR, "We couldn't create your account right now. Please try again shortly.");
         }
         $this->mailer->send($user->email, EmailTemplates::welcome($user->name));

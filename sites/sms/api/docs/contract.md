@@ -4,7 +4,7 @@ Every endpoint the Django API (`sites/sms/api`) must answer exactly as the Larav
 Generated on 2026-11-17 from Laravel's own route table (`php artisan route:list --json`). The machine-readable copy is [contract.json](contract.json); its `done` turns true as each endpoint passes its ported tests.
 Response bodies and error codes: [../../docs/11-laravel-api-reference.md](../../docs/11-laravel-api-reference.md). Every JSON response uses the `{success, data|error, meta.requestId}` envelope, except provider callbacks and file downloads.
 
-**253 endpoints:** 133 session, 89 staff, 20 public, 7 api_key, 4 signature.
+**254 endpoints:** 133 session, 89 staff, 21 public, 7 api_key, 4 signature.
 
 | Auth | Meaning |
 |---|---|
@@ -476,7 +476,7 @@ Flags: `idempotent` honours `Idempotency-Key`; `feature X` needs feature switch 
 | PUT | `/v1/app/webhooks/{id}` | session | api_keys:manage | — | dashboard_per_user | ApiKeyController@updateWebhook |
 | POST | `/v1/app/webhooks/{id}/test` | session | api_keys:manage | — | dashboard_per_user | ApiKeyController@testWebhook |
 
-## auth (21)
+## auth (22)
 
 | Method | Path | Auth | Permission / scope | Flags | Rate limit | Laravel |
 |---|---|---|---|---|---|---|
@@ -484,6 +484,7 @@ Flags: `idempotent` honours `Idempotency-Key`; `feature X` needs feature switch 
 | POST | `/v1/auth/email/verify` | public | — | — | password_reset_per_ip | AuthController@verifyEmail |
 | POST | `/v1/auth/forgot-password` | public | — | — | — | AuthController@forgotPassword |
 | POST | `/v1/auth/google` | public | — | — | — | GoogleAuthController@signIn |
+| POST | `/v1/auth/marketian` | public | — | — | — | GoogleAuthController@marketianSignIn |
 | POST | `/v1/auth/invitations/accept` | session | — | — | — | AuthController@acceptInvitation |
 | POST | `/v1/auth/invitations/signup` | public | — | — | register_per_ip | AuthController@invitationSignup |
 | GET | `/v1/auth/invitations/{token}` | public | — | — | public_form_per_ip | AuthController@invitation |

@@ -3229,6 +3229,17 @@
  },
  {
   "method": "POST",
+  "path": "/v1/auth/marketian",
+  "auth": "public",
+  "permissions": [],
+  "flags": [],
+  "ratelimit": [],
+  "laravel": "GoogleAuthController@marketianSignIn",
+  "name": "v1.auth.marketian",
+  "done": false
+ },
+ {
+  "method": "POST",
   "path": "/v1/auth/invitations/accept",
   "auth": "session",
   "permissions": [],

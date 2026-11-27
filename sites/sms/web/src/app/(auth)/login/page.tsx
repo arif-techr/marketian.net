@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { LoginForm } from "@/features/auth/components/auth-forms";
 import { GoogleButton } from "@/features/auth/components/google-button";
 import { GOOGLE_ERRORS, googleProvider } from "@/features/auth/google";
+import { MarketianButton } from "@/features/auth/components/marketian-button";
+import { MARKETIAN_ERRORS, marketianProvider } from "@/features/auth/marketian";
 import { Alert } from "@/components/ui/misc";
 import { getSession } from "@/lib/auth/session";
 import { getT } from "@/i18n/server";
@@ -15,7 +17,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getSession()) redirect("/dashboard");
   const { t } = await getT();
   const next = typeof sp.next === "string" ? sp.next : undefined;
-  const google = await googleProvider();
+  const [google, marketian] = await Promise.all([googleProvider(), marketianProvider()]);
+  const marketianError =
+    typeof sp.marketian === "string" && Object.hasOwn(MARKETIAN_ERRORS, sp.marketian) ? MARKETIAN_ERRORS[sp.marketian as keyof typeof MARKETIAN_ERRORS] : null;
   const googleError = typeof sp.google === "string" && Object.hasOwn(GOOGLE_ERRORS, sp.google) ? GOOGLE_ERRORS[sp.google as keyof typeof GOOGLE_ERRORS] : null;
   return (
     <>
@@ -26,12 +30,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           Your password was updated. Sign in with your new password.
         </Alert>
       )}
-      {googleError && (
+      {(googleError ?? marketianError) && (
         <Alert tone="danger" className="mt-6">
-          {googleError}
+          {googleError ?? marketianError}
         </Alert>
       )}
       <div className="mt-8">
+        {marketian && <MarketianButton label={t.auth.continueWithMarketian} divider={google ? undefined : t.auth.orDivider} next={next} />}
         {google && <GoogleButton label={t.auth.continueWithGoogle} divider={t.auth.orDivider} next={next} />}
         <LoginForm next={next} />
       </div>
