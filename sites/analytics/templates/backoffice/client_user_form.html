@@ -1,0 +1,53 @@
+{% extends "backoffice/form_page.html" %}
+{# The Company dropdown fetches this page again and swaps in #company-reports (htmx): only the #}
+{# chosen company's reports can be ticked. The password fields exist on the add page only. #}
+{% block title %}{% if person %}Edit {{ person.email }}{% else %}Add client user{% endif %}{% endblock %}
+{% block crumb %}<a href="{% url 'client_users' %}">Client users</a>{% endblock %}
+{% block heading %}{% if person %}Edit {{ person.name|default:person.email }}{% else %}Add client user{% endif %}{% endblock %}
+{% block sub %}
+  {% if not form.fields.company.queryset.exists %}
+    <p class="notice warn">There is no company yet. <a href="{% url 'company_add' %}">Add a company</a> first.</p>
+  {% endif %}
+{% endblock %}
+{% block fields %}
+  <div class="form-row">
+    {% include "backoffice/_field.html" with field=form.name %}
+    {% include "backoffice/_field.html" with field=form.email %}
+  </div>
+  {% include "backoffice/_field.html" with field=form.company %}
+  {% if form.password1 %}
+    <div class="form-row">
+      {% include "backoffice/_field.html" with field=form.password1 %}
+      {% include "backoffice/_field.html" with field=form.password2 %}
+    </div>
+  {% endif %}
+  {% include "backoffice/_field.html" with field=form.access %}
+  <div id="company-reports">
+    {% if form.company_id %}
+      {% include "backoffice/_field.html" with field=form.reports empty="This company has no reports yet. Choose “Every shared report” for now." %}
+    {% else %}
+      {% include "backoffice/_field.html" with field=form.reports empty="Choose a company to see its reports." %}
+    {% endif %}
+  </div>
+{% endblock %}
+{% block submit %}{% if person %}Save{% else %}Add client user{% endif %}{% endblock %}
+{% block cancel %}<a class="btn" href="{% url 'client_users' %}">Cancel</a>{% endblock %}
+{% block after %}
+  {% if person %}
+    <section class="card narrow">
+      <h2>Password and sign-in</h2>
+      <p class="muted">The password is never shown. If {{ person.name|default:"this person" }} lost it, set a new one.</p>
+      <div class="actions">
+        <a class="btn" href="{% url 'client_user_password' person.pk %}">Reset password</a>
+        {% if person.is_active %}
+          <a class="btn btn-danger" href="{% url 'client_user_deactivate' person.pk %}">Switch off this login</a>
+        {% else %}
+          <form method="post" action="{% url 'client_user_activate' person.pk %}">
+            {% csrf_token %}
+            <button class="btn" type="submit">Switch this login on again</button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

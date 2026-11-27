@@ -1,0 +1,109 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Campaigns</h1>
+      <p class="sub">Every campaign that has arrived, and the company it belongs to. An unassigned campaign is shown to no client.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{% url 'assignments' %}">Assignments</a>
+      <a class="btn btn-primary" href="{% url 'assignment_add' %}">Add assignment</a>
+    </div>
+  </div>
+
+  {% if not anything %}
+    <section class="card flush">
+      <div class="empty">
+        <h2>No campaigns yet</h2>
+        <p>Campaigns appear here when their numbers arrive. Upload an export from Google Ads or Meta Ads Manager to start.</p>
+        <a class="btn btn-primary" href="{% url 'upload_add' %}">Upload a CSV file</a>
+      </div>
+    </section>
+  {% else %}
+    <form method="get" action="{% url 'campaigns' %}" class="card filters">
+      <label class="field">
+        <span>Search</span>
+        <input type="search" name="q" value="{{ chosen.q }}" placeholder="Part of a campaign name">
+      </label>
+      <label class="field">
+        <span>Data source</span>
+        <select name="source">
+          <option value="">All data sources</option>
+          {% for source in sources %}<option value="{{ source.pk }}"{% if source.pk == chosen.source %} selected{% endif %}>{{ source.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Belongs to</span>
+        <select name="service">
+          <option value="">Any company</option>
+          {% for service in services %}<option value="{{ service.pk }}"{% if service.pk == chosen.service %} selected{% endif %}>{{ service }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Show</span>
+        <select name="status">
+          <option value="">Assigned and unassigned</option>
+          <option value="unassigned"{% if chosen.status == "unassigned" %} selected{% endif %}>Unassigned only ({{ unassigned_count }})</option>
+          <option value="assigned"{% if chosen.status == "assigned" %} selected{% endif %}>Assigned only</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit">Filter</button>
+        {% if filtered %}<a class="btn" href="{% url 'campaigns' %}">Clear</a>{% endif %}
+      </div>
+    </form>
+
+    <form method="post" action="{% url 'campaigns_assign' %}" class="card flush">
+      {% csrf_token %}
+      <input type="hidden" name="filters" value="{{ filters }}">
+      <div class="card-head">
+        <h2>{{ page.paginator.count }} campaign{{ page.paginator.count|pluralize }}</h2>
+        {% if page.object_list %}
+          {% if services %}
+            <div class="actions">
+              <label for="assign-to">Tick campaigns, then assign to…</label>
+              <select name="service" id="assign-to" class="inline" required>
+                <option value="">Choose a company and service</option>
+                {% for service in services %}<option value="{{ service.pk }}">{{ service }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-primary" type="submit">Assign</button>
+            </div>
+          {% else %}
+            <p class="muted">To assign campaigns, <a href="{% url 'company_add' %}">add a company</a> and a service first.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% if page.object_list %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th class="tick"><span class="sr-only">Tick</span></th><th>Campaign</th><th>Data source</th><th>Belongs to</th><th>Assigned</th></tr></thead>
+            <tbody>
+              {% for campaign in page %}
+                <tr>
+                  <td class="tick"><input type="checkbox" name="campaigns" value="{{ campaign.pk }}" id="campaign-{{ campaign.pk }}" aria-label="Tick {{ campaign.name }}"></td>
+                  <td><label for="campaign-{{ campaign.pk }}">{{ campaign.name }}</label></td>
+                  <td>{{ campaign.source.label }}</td>
+                  <td>{% if campaign.service %}<a href="{% url 'company' campaign.service.company_id %}">{{ campaign.service }}</a>{% else %}<span class="tag warn">Unassigned</span>{% endif %}</td>
+                  <td>{{ campaign.get_assigned_by_display|default:"–" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if page.has_other_pages %}
+          <div class="pager">
+            {% if page.has_previous %}<a class="btn btn-small" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+            <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a class="btn btn-small" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="empty">
+          <p>No campaigns match these filters.</p>
+          <a class="btn" href="{% url 'campaigns' %}">Clear the filters</a>
+        </div>
+      {% endif %}
+    </form>
+  {% endif %}
+{% endblock %}

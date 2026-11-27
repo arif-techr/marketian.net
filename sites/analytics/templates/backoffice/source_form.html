@@ -1,0 +1,18 @@
+{% extends "backoffice/form_page.html" %}
+{% block title %}{% if source %}Edit {{ source.label }}{% else %}Add data source{% endif %}{% endblock %}
+{% block crumb %}<a href="{% url 'sources' %}">Data sources</a>{% endblock %}
+{% block heading %}{% if source %}Edit {{ source.label }}{% else %}Add data source{% endif %}{% endblock %}
+{% block sub %}<p class="sub">One ad account, and one way its numbers get here.</p>{% endblock %}
+{% block fields %}
+  <div class="form-row">
+    {% include "backoffice/_field.html" with field=form.platform %}
+    {% include "backoffice/_field.html" with field=form.method %}
+  </div>
+  {% include "backoffice/_field.html" with field=form.label %}
+  <div class="form-row">
+    {% include "backoffice/_field.html" with field=form.account_id %}
+    {% include "backoffice/_field.html" with field=form.currency %}
+  </div>
+{% endblock %}
+{% block submit %}{% if source %}Save{% else %}Add data source{% endif %}{% endblock %}
+{% block cancel %}<a class="btn" href="{% url 'sources' %}">Cancel</a>{% endblock %}

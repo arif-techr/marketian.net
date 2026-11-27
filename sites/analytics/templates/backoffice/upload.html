@@ -1,0 +1,90 @@
+{% extends "backoffice/base.html" %}
+{# Step 2 of an upload: what the file holds and every row that can't be read. The Import button #}
+{# is step 3. After a refusal ("these days come in automatically") it offers "replace these days". #}
+{% block title %}Check the file{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'uploads' %}">Uploads</a></p>
+      <h1>{% if upload.rows_imported %}Imported file{% else %}Check the file{% endif %}</h1>
+      <p class="sub">{{ upload.source.label }} · {{ upload.source.get_platform_display }} · uploaded {{ upload.created_at|date:"j M Y, H:i" }}{% if upload.uploaded_by %} by {{ upload.uploaded_by.email|default:upload.uploaded_by }}{% endif %}</p>
+    </div>
+  </div>
+
+  {% if upload.rows_imported %}
+    <p class="notice ok">{{ upload.rows_imported }} row{{ upload.rows_imported|pluralize }} from this file {{ upload.rows_imported|pluralize:"was,were" }} imported.</p>
+  {% endif %}
+  {% if refused %}
+    <p class="notice error" role="alert">Not imported. {{ refused }}</p>
+  {% endif %}
+
+  {% if errors %}
+    <section class="card">
+      <h2>{{ errors|length }} problem{{ errors|length|pluralize }} in this file</h2>
+      <p class="muted">{% if row_count %}These rows are left out; the other rows can be imported. To include them, correct the file and upload it again.{% else %}Nothing in this file can be imported.{% endif %}</p>
+      <ul class="problems">
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if row_count %}
+    <div class="stats">
+      <div class="stat">
+        <p class="stat-label">Rows that can be imported</p>
+        <p class="stat-value">{{ row_count }}</p>
+        <p class="stat-hint">{{ campaign_count }} campaign{{ campaign_count|pluralize }}{% if placements %} · by placement{% endif %}</p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Days</p>
+        <p class="stat-value small">{{ day_from|date:"j M Y" }}{% if day_to != day_from %} to {{ day_to|date:"j M Y" }}{% endif %}</p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Impressions and clicks</p>
+        <p class="stat-value">{{ totals.impressions }}</p>
+        <p class="stat-hint">{{ totals.clicks }} clicks</p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Cost</p>
+        <p class="stat-value">{{ totals.cost }}{% if currency %} <small>{{ currency }}</small>{% endif %}</p>
+        <p class="stat-hint">As written in the file</p>
+      </div>
+    </div>
+
+    <section class="card flush">
+      <div class="card-head">
+        <div>
+          <h2>What the file holds</h2>
+          <p class="muted">{% if row_count > rows_shown %}The first {{ rows_shown }} of {{ row_count }} rows.{% else %}All {{ row_count }} row{{ row_count|pluralize }}.{% endif %} Check that the numbers are the ones you see in the platform.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr>{% for label, key, number in headings %}<th{% if number %} class="num"{% endif %}>{{ label }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in table %}
+              <tr>{% for cell in row %}<td{% if cell.number %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {% if not upload.rows_imported %}
+      <form method="post" action="{% url 'upload_import' upload.pk %}" class="card narrow form">
+        {% csrf_token %}
+        <h2>Import {{ row_count }} row{{ row_count|pluralize }} into {{ upload.source.label }}</h2>
+        <p class="muted">This replaces what {{ upload.source.label }} already has for {{ day_from|date:"j M Y" }}{% if day_to != day_from %} to {{ day_to|date:"j M Y" }}{% endif %}. Other days are not touched.</p>
+        {% if refused %}
+          <label class="check"><input type="checkbox" name="replace"> <span>Replace these days: use this file instead of the numbers that came in automatically</span></label>
+        {% endif %}
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Import</button>
+          <a class="btn" href="{% url 'uploads' %}">Not now</a>
+        </div>
+      </form>
+    {% endif %}
+  {% else %}
+    <div class="actions"><a class="btn btn-primary" href="{% url 'upload_add' %}?source={{ upload.source_id }}">Upload another file</a></div>
+  {% endif %}
+{% endblock %}

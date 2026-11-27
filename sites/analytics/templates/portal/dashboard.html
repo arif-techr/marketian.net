@@ -1,0 +1,62 @@
+{% extends "portal/base.html" %}
+{# The client's first page: the headline numbers of their services for the chosen days. #}
+{# A number is on this page only if a report the client may open shares that column (views.home). #}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="sub">Your numbers for {{ range_text }}.</p>
+    </div>
+    {% if lines %}{% include "portal/_range.html" %}{% endif %}
+  </div>
+
+  {% if not lines %}
+    <section class="card">
+      <h2>No reports have been shared with you yet</h2>
+      <p class="muted">When Marketian shares a report with you, it shows up here. If you expected to see one, ask your contact at Marketian.</p>
+    </section>
+  {% else %}
+    {% if stats %}
+      <div class="stats">
+        {% for stat in stats %}
+          <div class="stat">
+            <div class="stat-label">{{ stat.label }}</div>
+            <div class="stat-value">{{ stat.value }}{% if stat.unit %} <small>{{ stat.unit }}</small>{% endif %}</div>
+            {% if stat.hint %}<div class="stat-hint">{{ stat.hint }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <section class="card flush">
+      <div class="card-head"><h2>Your services</h2></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              {% for heading in headings %}<th class="num">{{ heading }}</th>{% endfor %}
+              <th>Last updated</th>
+              <th>Reports</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in lines %}
+              <tr>
+                <td><strong>{{ line.service.title }}</strong></td>
+                {% for cell in line.cells %}
+                  <td class="num">{{ cell.text }}{% if cell.unit %} <span class="unit">{{ cell.unit }}</span>{% endif %}</td>
+                {% endfor %}
+                <td>{{ line.updated|default:"Not known yet" }}</td>
+                <td>
+                  {% for report in line.reports %}<a href="{% url 'report' report.slug %}">{{ report.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

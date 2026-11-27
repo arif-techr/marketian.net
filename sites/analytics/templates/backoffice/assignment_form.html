@@ -1,0 +1,69 @@
+{% extends "backoffice/base.html" %}
+{# Add or change an assignment, in two steps: "See what will change", then "Save" under the list. #}
+{# The "How to assign" dropdown fetches this page again and swaps in #method-fields (htmx), so only #}
+{# the chosen method's fields are on the page. #}
+{% block title %}{% if rule %}Edit assignment{% else %}Add assignment{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'assignments' %}">Assignments</a></p>
+      <h1>{% if rule %}Edit assignment{% else %}Add assignment{% endif %}</h1>
+      <p class="sub">Say which campaigns belong to a company's service. You see what will change before anything is saved.</p>
+    </div>
+  </div>
+
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <section class="card narrow form">
+      {% if form.errors %}<p class="notice error" role="alert">Something needs a second look. See the notes below.</p>{% endif %}
+      {{ form.non_field_errors }}
+      {% include "backoffice/_field.html" with field=form.service %}
+      {% include "backoffice/_field.html" with field=form.method %}
+
+      <div id="method-fields" class="form">
+        {% if form.shown_method == "account" %}
+          <p class="muted">Every campaign in this ad account goes to the service above.</p>
+          {% include "backoffice/_field.html" with field=form.source %}
+        {% elif form.shown_method == "name" %}
+          <p class="muted">Every campaign with this text in its name goes to the service above. Name your campaigns so they match, for example with “SSG” at the start.</p>
+          <div class="form-row">
+            {% include "backoffice/_field.html" with field=form.field %}
+            {% include "backoffice/_field.html" with field=form.comparison %}
+          </div>
+          {% include "backoffice/_field.html" with field=form.text %}
+          {% include "backoffice/_field.html" with field=form.platform %}
+        {% else %}
+          <p class="muted">Only the campaigns you tick go to the service above, whatever their name or ad account says.</p>
+          {% include "backoffice/_field.html" with field=form.campaigns empty="No campaigns have arrived yet. Upload a file first." %}
+        {% endif %}
+      </div>
+
+      {% include "backoffice/_field.html" with field=form.is_active %}
+      <div class="actions">
+        <button class="btn{% if moves is None %} btn-primary{% endif %}" type="submit" name="preview" value="1">See what will change</button>
+        <a class="btn" href="{% url 'assignments' %}">Cancel</a>
+      </div>
+    </section>
+
+    {% if moves is not None %}
+      <section class="card flush" id="preview">
+        <div class="card-head">
+          <div>
+            <h2>{% if moves %}{{ moves|length }} campaign{{ moves|length|pluralize }} will change{% else %}No campaign changes{% endif %}</h2>
+            <p class="muted">Nothing is saved yet. If you change the form, press “See what will change” again.</p>
+          </div>
+        </div>
+        {% if moves %}
+          {% include "backoffice/_moves.html" %}
+        {% else %}
+          <div class="empty">No campaign moves because of this assignment right now. It still applies to campaigns that arrive later.</div>
+        {% endif %}
+        <div class="card-foot actions">
+          <input type="hidden" name="previewed" value="{{ previewed }}">
+          <button class="btn btn-primary" type="submit" name="save" value="1">Save assignment</button>
+          <a class="btn" href="{% url 'assignments' %}">Cancel</a>
+        </div>
+      </section>
+    {% endif %}
+  </form>
+{% endblock %}

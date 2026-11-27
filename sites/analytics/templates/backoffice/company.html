@@ -1,0 +1,112 @@
+{% extends "backoffice/base.html" %}
+{% block title %}{{ company.name }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'companies' %}">Companies</a></p>
+      <h1>{{ company.name }} {% if not company.is_active %}<span class="tag">Not active</span>{% endif %}</h1>
+      <p class="sub">
+        {% if company.contact_name %}{{ company.contact_name }}{% endif %}{% if company.contact_name and company.email %} · {% endif %}{% if company.email %}{{ company.email }}{% endif %}{% if company.phone %} · {{ company.phone }}{% endif %}
+        {% if not company.contact_name and not company.email and not company.phone %}No contact details yet.{% endif %}
+      </p>
+    </div>
+    <div class="actions"><a class="btn" href="{% url 'company_edit' company.pk %}">Edit company</a></div>
+  </div>
+
+  <section class="card flush">
+    <div class="card-head">
+      <h2>Services</h2>
+      <a class="btn btn-primary" href="{% url 'service_add' %}?company={{ company.pk }}">Add service</a>
+    </div>
+    {% if services %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Service</th><th>Kind</th><th class="num">Campaigns</th><th class="num">Reports</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for service in services %}
+              <tr>
+                <td><strong>{{ service.title }}</strong></td>
+                <td>{{ service.get_kind_display }}</td>
+                <td class="num">{{ service.campaign_count }}</td>
+                <td class="num">{{ service.report_count }}</td>
+                <td>{% if service.is_active %}<span class="tag ok">Active</span>{% else %}<span class="tag">Not active</span>{% endif %}</td>
+                <td class="num">
+                  <a class="btn btn-small" href="{% url 'report_add' %}?service={{ service.pk }}">Add report</a>
+                  <a class="btn btn-small" href="{% url 'service_edit' service.pk %}">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h3>No services yet</h3>
+        <p>Add what you do for this company: Google Ads, Meta Ads, SEO… Campaigns and reports go under a service.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card flush">
+    <div class="card-head">
+      <h2>Reports</h2>
+      {% if services %}<a class="btn btn-primary" href="{% url 'report_add' %}?company={{ company.pk }}">Add report</a>{% endif %}
+    </div>
+    {% if reports %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Report</th><th>Service</th><th>One row for each</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for report in reports %}
+              <tr>
+                <td><strong>{{ report.title }}</strong></td>
+                <td>{{ report.service.title }}</td>
+                <td>{{ report.get_level_display }}</td>
+                <td>{% if report.is_shared %}<span class="tag ok">Shared</span>{% else %}<span class="tag">Draft</span>{% endif %}</td>
+                <td class="num">
+                  <a class="btn btn-small" href="{% url 'report_view' report.pk %}">View as client</a>
+                  <a class="btn btn-small" href="{% url 'report_edit' report.pk %}">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h3>No reports yet</h3>
+        <p>{% if services %}Add a report to choose what this company sees.{% else %}Add a service first, then a report under it.{% endif %}</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card flush">
+    <div class="card-head">
+      <h2>Client users</h2>
+      <a class="btn btn-primary" href="{% url 'client_user_add' %}?company={{ company.pk }}">Add client user</a>
+    </div>
+    {% if users %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Email</th><th>Last sign-in</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for person in users %}
+              <tr>
+                <td><strong>{{ person.name|default:"–" }}</strong></td>
+                <td>{{ person.email }}</td>
+                <td>{% if person.last_login %}{{ person.last_login|date:"j M Y, H:i" }}{% else %}<span class="muted">Never</span>{% endif %}</td>
+                <td>{% if person.is_active %}<span class="tag ok">Active</span>{% else %}<span class="tag">Switched off</span>{% endif %}</td>
+                <td class="num"><a class="btn btn-small" href="{% url 'client_user_edit' person.pk %}">Edit</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h3>No client users yet</h3>
+        <p>Add a login for each person at this company who should see its reports.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -7,6 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/panel.css' %}">
+  {% block head %}{% endblock %}{# one site's own stylesheet, after the shared one #}
   {# Instant page changes: links and forms load the next page in the background and swap it in (htmx). #}
   {# Anything that leaves for accounts.marketian.net (sign-out) needs hx-boost="false". #}
   <meta name="htmx-config" content='{"globalViewTransitions": true, "responseHandling": [{"code": "204", "swap": false}, {"code": "[2345]..", "swap": true}]}'>

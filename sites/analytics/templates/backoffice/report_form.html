@@ -1,0 +1,36 @@
+{% extends "backoffice/form_page.html" %}
+{# The "One row for each" dropdown fetches this page again and swaps in #level-columns (htmx): #}
+{# the tick boxes are always the columns of the chosen level. #}
+{% block title %}{% if report %}Edit {{ report.title }}{% else %}Add report{% endif %}{% endblock %}
+{% block crumb %}<a href="{% url 'reports' %}">Reports</a>{% endblock %}
+{% block heading %}{% if report %}Edit {{ report.title }}{% else %}Add report{% endif %}{% endblock %}
+{% block sub %}
+  <p class="sub">The client sees only the columns you tick here. A column left unticked never leaves this server.</p>
+  {% if not form.fields.service.queryset.exists %}
+    <p class="notice warn">There is no service yet. <a href="{% url 'service_add' %}">Add a service</a> to a company first.</p>
+  {% endif %}
+{% endblock %}
+{% block fields %}
+  {% include "backoffice/_field.html" with field=form.service %}
+  {% include "backoffice/_field.html" with field=form.title %}
+  {% include "backoffice/_field.html" with field=form.level %}
+  <div id="level-columns">
+    {% include "backoffice/_field.html" with field=form.columns %}
+  </div>
+  {% include "backoffice/_field.html" with field=form.default_days %}
+  {% include "backoffice/_field.html" with field=form.slug %}
+  {% include "backoffice/_field.html" with field=form.is_shared %}
+{% endblock %}
+{% block submit %}{% if report %}Save{% else %}Add report{% endif %}{% endblock %}
+{% block cancel %}<a class="btn" href="{% url 'reports' %}">Cancel</a>{% endblock %}
+{% block after %}
+  {% if report %}
+    <section class="card narrow">
+      <h2>The report's link</h2>
+      <p class="muted">Copy it and send it to the client. They sign in first; without a login it shows nothing.
+        {% if not report.is_shared %}This report is a draft: the link works once you tick “Shared with the client”.{% endif %}</p>
+      <input class="copy" type="text" readonly value="{{ link }}" aria-label="The report's link, for copying">
+      <div class="actions"><a class="btn" href="{% url 'report_view' report.pk %}">View as client</a></div>
+    </section>
+  {% endif %}
+{% endblock %}

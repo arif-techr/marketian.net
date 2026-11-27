@@ -1,0 +1,34 @@
+{% extends "backoffice/base.html" %}
+{# Asks before an assignment is removed, and says which campaigns lose their place. #}
+{% block title %}Remove assignment{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'assignments' %}">Assignments</a></p>
+      <h1>Remove this assignment?</h1>
+      <p class="sub">
+        {% if rule.method == "manual" %}Campaigns picked by hand{% else %}{{ rule }}{% endif %} → {{ rule.service }}
+      </p>
+    </div>
+  </div>
+
+  <section class="card flush">
+    <div class="card-head">
+      <h2>{% if moves %}{{ moves|length }} campaign{{ moves|length|pluralize }} will change{% else %}No campaign changes{% endif %}</h2>
+    </div>
+    {% if moves %}
+      {% include "backoffice/_moves.html" %}
+    {% else %}
+      <div class="empty">No campaign moves when this assignment is removed.</div>
+    {% endif %}
+  </section>
+
+  <p class="muted">A campaign that becomes unassigned disappears from the client's reports at once. To stop an assignment
+    without losing it, <a href="{% url 'assignment_edit' rule.pk %}">edit it</a> and untick “Switched on”.</p>
+
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button class="btn btn-primary btn-danger-solid" type="submit">Remove assignment</button>
+    <a class="btn" href="{% url 'assignments' %}">Cancel</a>
+  </form>
+{% endblock %}

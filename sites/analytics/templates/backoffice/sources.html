@@ -1,0 +1,42 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Data sources{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Data sources</h1>
+      <p class="sub">Where campaign numbers come from: one source for each ad account and way of getting them.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'source_add' %}">Add data source</a></div>
+  </div>
+  <section class="card flush">
+    {% if sources %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Platform</th><th>Ad account ID</th><th>How the numbers arrive</th><th class="num">Campaigns</th><th>Last updated</th><th></th></tr></thead>
+          <tbody>
+            {% for source in sources %}
+              <tr>
+                <td><strong>{{ source.label }}</strong></td>
+                <td>{{ source.get_platform_display }}</td>
+                <td>{{ source.account_id|default:"–" }}{% if source.currency %} <span class="muted">{{ source.currency }}</span>{% endif %}</td>
+                <td>{{ source.get_method_display }}</td>
+                <td class="num"><a href="{% url 'campaigns' %}?source={{ source.pk }}">{{ source.campaign_count }}</a></td>
+                <td>{% include "backoffice/_source_state.html" %}</td>
+                <td class="num">
+                  {% if source.method == "upload" %}<a class="btn btn-small" href="{% url 'upload_add' %}?source={{ source.pk }}">Upload a file</a>{% endif %}
+                  <a class="btn btn-small" href="{% url 'source_edit' source.pk %}">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No data sources yet</h2>
+        <p>Add one for each ad account. Start with “CSV upload”: then you can upload an export from Google Ads or Meta Ads Manager.</p>
+        <a class="btn btn-primary" href="{% url 'source_add' %}">Add data source</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

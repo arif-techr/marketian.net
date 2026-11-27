@@ -1,0 +1,39 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Services</h1>
+      <p class="sub">What you do for each company. Campaigns and reports go under a service.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'service_add' %}">Add service</a></div>
+  </div>
+  <section class="card flush">
+    {% if services %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Company</th><th>Service</th><th>Kind</th><th class="num">Campaigns</th><th class="num">Reports</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for service in services %}
+              <tr>
+                <td><a href="{% url 'company' service.company_id %}">{{ service.company.name }}</a></td>
+                <td><strong>{{ service.title }}</strong></td>
+                <td>{{ service.get_kind_display }}</td>
+                <td class="num"><a href="{% url 'campaigns' %}?service={{ service.pk }}">{{ service.campaign_count }}</a></td>
+                <td class="num">{{ service.report_count }}</td>
+                <td>{% if service.is_active %}<span class="tag ok">Active</span>{% else %}<span class="tag">Not active</span>{% endif %}</td>
+                <td class="num"><a class="btn btn-small" href="{% url 'service_edit' service.pk %}">Edit</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No services yet</h2>
+        <p>Add a service to a company: Google Ads, Meta Ads, SEO… You need a company first.</p>
+        <a class="btn btn-primary" href="{% url 'service_add' %}">Add service</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

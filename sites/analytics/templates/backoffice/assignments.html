@@ -1,0 +1,47 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'campaigns' %}">Campaigns</a></p>
+      <h1>Assignments</h1>
+      <p class="sub">How campaigns are given to a company's service. Picked by hand wins over a naming rule, and a naming rule
+        wins over an ad account. Between two of the same kind, the one added last wins.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'assignment_add' %}">Add assignment</a></div>
+  </div>
+  <section class="card flush">
+    {% if rules %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Assignment</th><th>How</th><th>Goes to</th><th>Added</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for rule in rules %}
+              <tr>
+                <td>
+                  <strong>{% if rule.method == "manual" %}{{ rule.picked_count }} campaign{{ rule.picked_count|pluralize }} picked by hand{% else %}{{ rule }}{% endif %}</strong>
+                  {% if rule.method == "name" and rule.platform != "any" %}<br><span class="muted">{{ rule.get_platform_display }} only</span>{% endif %}
+                </td>
+                <td>{{ rule.get_method_display }}</td>
+                <td><a href="{% url 'company' rule.service.company_id %}">{{ rule.service }}</a></td>
+                <td>{{ rule.created_at|date:"j M Y" }}</td>
+                <td>{% if rule.is_active %}<span class="tag ok">Switched on</span>{% else %}<span class="tag">Switched off</span>{% endif %}</td>
+                <td class="num">
+                  <a class="btn btn-small" href="{% url 'assignment_edit' rule.pk %}">Edit</a>
+                  <a class="btn btn-small btn-danger" href="{% url 'assignment_delete' rule.pk %}">Remove</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No assignments yet</h2>
+        <p>Add one to say which campaigns belong to which company: a whole ad account, every campaign with a text in its
+          name, or campaigns you pick by hand.</p>
+        <a class="btn btn-primary" href="{% url 'assignment_add' %}">Add assignment</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

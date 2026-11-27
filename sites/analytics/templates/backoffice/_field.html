@@ -1,0 +1,28 @@
+{# One field of a form: its label, the input, a hint and what is wrong with it. Use: include with field=form.name #}
+{% if field.widget_type == "checkbox" %}
+  <div class="field">
+    <label class="check">{{ field }} <span>{{ field.label }}</span></label>
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {{ field.errors }}
+  </div>
+{% elif field.widget_type == "checkboxselectmultiple" or field.widget_type == "radioselect" %}
+  <fieldset class="field ticks">
+    <legend>{{ field.label }}</legend>
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    <div class="tick-list">
+      {% for option in field %}
+        <label class="check">{{ option.tag }} <span>{{ option.choice_label }}</span></label>
+      {% empty %}
+        <p class="muted">{{ empty|default:"Nothing to choose from yet." }}</p>
+      {% endfor %}
+    </div>
+    {{ field.errors }}
+  </fieldset>
+{% else %}
+  <div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <em class="optional">optional</em>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {{ field.errors }}
+  </div>
+{% endif %}

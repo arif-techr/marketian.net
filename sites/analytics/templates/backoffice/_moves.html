@@ -1,0 +1,17 @@
+{# What an assignment would change: one line per campaign that moves. Needs "moves", the list #}
+{# core/matching.py preview() gives: (campaign, the service it has now, the service it would get). #}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Campaign</th><th>Data source</th><th>Now</th><th>After</th></tr></thead>
+    <tbody>
+      {% for campaign, before, after in moves %}
+        <tr>
+          <td>{{ campaign.name }}</td>
+          <td>{{ campaign.source.label }}</td>
+          <td>{% if before %}{{ before }}{% else %}<span class="tag warn">Unassigned</span>{% endif %}</td>
+          <td>{% if after %}<strong>{{ after }}</strong>{% else %}<span class="tag warn">Unassigned</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,62 @@
+{% extends "portal/base.html" %}
+{# The client's own name and password. While the password is still the one the owner set #}
+{# ("forced"), this is the only page that opens and it shows the password form only. #}
+{% block title %}Profile{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Profile</h1>
+      <p class="sub">{% if forced %}One step before you see your reports.{% else %}Your name and your password.{% endif %}</p>
+    </div>
+  </div>
+
+  {% if forced %}
+    <p class="notice warn" role="status"><strong>Choose a password of your own.</strong> The one you signed in with was set for you by Marketian. Change it here, then your reports open.</p>
+  {% else %}
+    <section class="card narrow">
+      <h2>Your details</h2>
+      <form method="post" action="{% url 'profile' %}" class="form">
+        {% csrf_token %}
+        <input type="hidden" name="form" value="name">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" name="name" value="{{ name }}" maxlength="200" autocomplete="name">
+          {% if name_error %}<small class="errorlist" role="alert">{{ name_error }}</small>{% endif %}
+        </label>
+        <div class="field">
+          <span>Email</span>
+          <p>{{ client.email }}</p>
+          <small>You sign in with this email. To change it, ask your contact at Marketian.</small>
+        </div>
+        <div><button class="btn btn-primary" type="submit">Save name</button></div>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="card narrow">
+    <h2>{% if forced %}New password{% else %}Change your password{% endif %}</h2>
+    {% if password_errors %}
+      <div class="notice error" role="alert">
+        {% for error in password_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    <form method="post" action="{% url 'profile' %}" class="form">
+      {% csrf_token %}
+      <input type="hidden" name="form" value="password">
+      <label class="field">
+        <span>Current password</span>
+        <input type="password" name="current_password" autocomplete="current-password" required>
+      </label>
+      <label class="field">
+        <span>New password</span>
+        <input type="password" name="new_password" autocomplete="new-password" minlength="10" required>
+        <small>{{ password_help }}</small>
+      </label>
+      <label class="field">
+        <span>New password, once more</span>
+        <input type="password" name="new_password_again" autocomplete="new-password" minlength="10" required>
+      </label>
+      <div><button class="btn btn-primary" type="submit">Change password</button></div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "backoffice/form_page.html" %}
+{# Step 1 of an upload: the data source and the file. The next page shows what the file holds. #}
+{% block title %}Upload a CSV file{% endblock %}
+{% block crumb %}<a href="{% url 'uploads' %}">Uploads</a>{% endblock %}
+{% block heading %}Upload a CSV file{% endblock %}
+{% block sub %}
+  <p class="sub">Nothing is imported yet: the next page shows what the file holds and any row that can't be read.</p>
+  {% if not can_upload %}
+    <p class="notice warn">There is no data source that takes CSV files yet. <a href="{% url 'source_add' %}">Add a data source</a>
+      with “CSV upload” first.</p>
+  {% endif %}
+{% endblock %}
+{% block submit %}Upload and check{% endblock %}
+{% block cancel %}<a class="btn" href="{% url 'uploads' %}">Cancel</a>{% endblock %}
+{% block after %}
+  <section class="card narrow">
+    <h2>What the file needs</h2>
+    <p class="muted">One row per day. In Google Ads add “Segment → Time → Day” before you download; in Meta Ads Manager add
+      “Breakdown → Time → Day” before you export. The file needs a day, a campaign, and at least one number
+      (impressions, clicks or cost).</p>
+    <p class="muted">Uploading the same days again replaces them, so nothing is counted twice.</p>
+  </section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{# When a data source last brought numbers in, and whether that is a worry. Needs "source" from #}
+{# views/sources.py sources_with_state(): state, updated_at, days_old, is_old. #}
+{% if source.updated_at %}{{ source.updated_at|date:"j M Y, H:i" }}{% else %}<span class="tag">No data yet</span>{% endif %}
+{% if source.is_old %}<br><span class="tag warn">Not updated for {{ source.days_old }} day{{ source.days_old|pluralize }}</span>{% endif %}
+{% if source.last_error %}<br><span class="tag error">Last try failed</span> <span class="error-text">{{ source.last_error|truncatechars:300 }}</span>{% endif %}

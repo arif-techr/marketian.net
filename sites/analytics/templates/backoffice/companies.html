@@ -1,0 +1,38 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Companies{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Companies</h1>
+      <p class="sub">The clients you work for.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'company_add' %}">Add company</a></div>
+  </div>
+  <section class="card flush">
+    {% if companies %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Company</th><th>Contact</th><th class="num">Services</th><th class="num">Client users</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for company in companies %}
+              <tr>
+                <td><a href="{% url 'company' company.pk %}"><strong>{{ company.name }}</strong></a></td>
+                <td>{{ company.contact_name|default:"–" }}{% if company.email %}<br><span class="muted">{{ company.email }}</span>{% endif %}</td>
+                <td class="num">{{ company.service_count }}</td>
+                <td class="num">{{ company.user_count }}</td>
+                <td>{% if company.is_active %}<span class="tag ok">Active</span>{% else %}<span class="tag">Not active</span>{% endif %}</td>
+                <td class="num"><a class="btn btn-small" href="{% url 'company_edit' company.pk %}">Edit</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No companies yet</h2>
+        <p>Add the first company you work for. Its services, reports and client logins go under it.</p>
+        <a class="btn btn-primary" href="{% url 'company_add' %}">Add company</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

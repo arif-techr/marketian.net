@@ -1,0 +1,16 @@
+{# The date-range buttons of the dashboard and of a report. Needs: ranges, custom, day_from, day_to, #}
+{# and sort when the page has an order to keep. Plain links and one small form: no script. #}
+<div class="range" role="group" aria-label="Dates to show">
+  {% for button in ranges %}
+    <a href="{{ button.address }}"{% if button.active %} class="active" aria-current="true"{% endif %}>{{ button.label }}</a>
+  {% endfor %}
+  <details class="range-custom">
+    <summary{% if custom %} class="active"{% endif %}>Custom</summary>
+    <form method="get" class="range-dates">
+      <label><span>From</span><input type="date" name="from" value="{{ day_from|date:'Y-m-d' }}" required></label>
+      <label><span>To</span><input type="date" name="to" value="{{ day_to|date:'Y-m-d' }}" required></label>
+      {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+      <button type="submit">Show these dates</button>
+    </form>
+  </details>
+</div>

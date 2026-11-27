@@ -1,0 +1,49 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Uploads{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Uploads</h1>
+      <p class="sub">CSV exports from Google Ads and Meta Ads Manager. Every file you upload is kept here.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'upload_add' %}">Upload a CSV file</a></div>
+  </div>
+
+  {% if not can_upload %}
+    <p class="notice warn">There is no data source that takes CSV files yet. <a href="{% url 'source_add' %}">Add a data source</a>
+      with “CSV upload” first.</p>
+  {% endif %}
+
+  <section class="card flush">
+    {% if uploads %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Uploaded</th><th>Data source</th><th>Days in the file</th><th>Result</th><th>By</th><th></th></tr></thead>
+          <tbody>
+            {% for upload in uploads %}
+              <tr>
+                <td>{{ upload.created_at|date:"j M Y, H:i" }}</td>
+                <td>{{ upload.source.label }}</td>
+                <td>{% if upload.day_from %}{{ upload.day_from|date:"j M Y" }}{% if upload.day_to != upload.day_from %} to {{ upload.day_to|date:"j M Y" }}{% endif %}{% else %}–{% endif %}</td>
+                <td>
+                  {% if upload.rows_imported %}<span class="tag ok">{{ upload.rows_imported }} row{{ upload.rows_imported|pluralize }} imported</span>
+                  {% else %}<span class="tag warn">Not imported</span>{% endif %}
+                  {% if upload.errors %}<span class="tag error">{{ upload.errors|length }} problem{{ upload.errors|length|pluralize }}</span>{% endif %}
+                </td>
+                <td>{{ upload.uploaded_by.email|default:upload.uploaded_by|default:"–" }}</td>
+                <td class="num"><a class="btn btn-small" href="{% url 'upload' upload.pk %}">{% if upload.rows_imported %}Open{% else %}Check and import{% endif %}</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No files uploaded yet</h2>
+        <p>Export a report as CSV from Google Ads or Meta Ads Manager, with one row per day, and upload it here. You see
+          what the file holds before anything is imported.</p>
+        <a class="btn btn-primary" href="{% url 'upload_add' %}">Upload a CSV file</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

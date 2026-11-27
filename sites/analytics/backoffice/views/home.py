@@ -6,14 +6,37 @@ from django.contrib.auth import logout as auth_logout
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
+from core.models import Campaign, ClientUser, Company, Report, Service
 from dashboard.admin_signin import admin_login
 
 from .base import is_staff, no_access, staff_required
+from .sources import sources_with_state
+
+UNASSIGNED_SHOWN = 10
 
 
 @staff_required
 def home(request):
-    return render(request, "backoffice/home.html")
+    """The dashboard: how much there is of everything, the campaigns still waiting for a
+    company, and whether every data source is still bringing numbers in."""
+    waiting = Campaign.objects.filter(service=None)
+    counts = {
+        "companies": Company.objects.count(),
+        "services": Service.objects.count(),
+        "campaigns": Campaign.objects.count(),
+        "unassigned": waiting.count(),
+        "reports": Report.objects.count(),
+        "users": ClientUser.objects.count(),
+    }
+    context = {
+        "counts": counts,
+        "shared_reports": Report.objects.filter(is_shared=True).count(),
+        "active_users": ClientUser.objects.filter(is_active=True).count(),
+        "unassigned": waiting.select_related("source").order_by("name", "pk")[:UNASSIGNED_SHOWN],
+        "unassigned_shown": UNASSIGNED_SHOWN,
+        "sources": sources_with_state(),
+    }
+    return render(request, "backoffice/home.html", context)
 
 
 def signin(request):

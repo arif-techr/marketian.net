@@ -1,3 +1,20 @@
-from .home import home, signin, signout
+"""The pages of the back office, one file per sidebar section. Every page is wrapped in
+staff_required (base.py); backoffice/tests.py checks that for every URL name."""
 
-__all__ = ["home", "signin", "signout"]
+from .campaigns import assignment_delete, assignment_edit, assignment_list, campaign_list, campaigns_assign
+from .client_users import client_user_activate, client_user_deactivate, client_user_edit, client_user_list, client_user_password
+from .companies import company, company_edit, company_list, service_edit, service_list
+from .home import home, signin, signout
+from .reports import report_edit, report_list, report_view
+from .sources import source_edit, source_list
+from .uploads import upload, upload_add, upload_import, upload_list
+
+__all__ = [
+    "assignment_delete", "assignment_edit", "assignment_list", "campaign_list", "campaigns_assign",
+    "client_user_activate", "client_user_deactivate", "client_user_edit", "client_user_list", "client_user_password",
+    "company", "company_edit", "company_list", "service_edit", "service_list",
+    "home", "signin", "signout",
+    "report_edit", "report_list", "report_view",
+    "source_edit", "source_list",
+    "upload", "upload_add", "upload_import", "upload_list",
+]

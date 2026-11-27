@@ -1,0 +1,38 @@
+{% extends "backoffice/base.html" %}
+{# The step between ticking campaigns and assigning them: what will change. Nothing is saved yet. #}
+{% block title %}Assign campaigns{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'campaigns' %}{% if filters %}?{{ filters }}{% endif %}">Campaigns</a></p>
+      <h1>Assign {{ picked|length }} campaign{{ picked|length|pluralize }} to {{ service }}</h1>
+      <p class="sub">Check what will change. Nothing is saved until you press “Assign”.</p>
+    </div>
+  </div>
+
+  <section class="card flush">
+    <div class="card-head">
+      <h2>{% if moves %}{{ moves|length }} campaign{{ moves|length|pluralize }} will change{% else %}No campaign changes{% endif %}</h2>
+    </div>
+    {% if moves %}
+      {% include "backoffice/_moves.html" %}
+    {% else %}
+      <div class="empty">Every ticked campaign already belongs to {{ service }}.</div>
+    {% endif %}
+  </section>
+
+  {% if staying and moves %}
+    <p class="notice">{{ staying }} of the ticked campaigns already belong{{ staying|pluralize:"s," }} to {{ service }} and stay{{ staying|pluralize:"s," }} there.</p>
+  {% endif %}
+  <p class="muted">Campaigns picked by hand stay with this service, whatever their name or ad account says. You can undo
+    this later on the <a href="{% url 'assignments' %}">Assignments</a> page.</p>
+
+  <form method="post" action="{% url 'campaigns_assign' %}" class="actions">
+    {% csrf_token %}
+    <input type="hidden" name="service" value="{{ service.pk }}">
+    {% for campaign in picked %}<input type="hidden" name="campaigns" value="{{ campaign.pk }}">{% endfor %}
+    <input type="hidden" name="filters" value="{{ filters }}">
+    <button class="btn btn-primary" type="submit" name="confirm" value="1">Assign</button>
+    <a class="btn" href="{% url 'campaigns' %}{% if filters %}?{{ filters }}{% endif %}">Cancel</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "panel_base.html" %}{% load panel %}
+{# The layout of analytics.marketian.net behind the login: every page extends this and fills "content". #}
+{# views.page() gives it: client, company and menu (one entry per service the client can see). #}
+{% block head %}{% include "portal/_head.html" %}{% endblock %}
+{% block company %}<strong>{{ company.name }}</strong><small>Campaign reports</small>{% endblock %}
+
+{% block sidebar %}
+  {% with here=request.resolver_match.url_name %}
+  <p class="nav-label">Overview</p>
+  <ul>
+    <li>
+      <a href="{% url 'home' %}"{% if here == 'home' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </a>
+    </li>
+  </ul>
+  {% if menu %}
+    <p class="nav-label">Services</p>
+    <ul>
+      {% for entry in menu %}
+        <li>
+          <a href="{{ entry.address }}"{% if entry.active %} class="active" aria-current="true"{% endif %}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+            <span class="nav-text">{{ entry.title }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <p class="nav-label">Account</p>
+  <ul>
+    <li>
+      <a href="{% url 'profile' %}"{% if here == 'profile' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        Profile
+      </a>
+    </li>
+    <li>
+      {# A button, not a link: signing out is a form post, and it loads the login page afresh. #}
+      <form method="post" action="{% url 'logout' %}" hx-boost="false">
+        {% csrf_token %}
+        <button type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          Sign out
+        </button>
+      </form>
+    </li>
+  </ul>
+  {% endwith %}
+{% endblock %}
+
+{% block user %}
+  {% with name=client.name|default:client.email %}
+  {# hx-history="false": htmx keeps no copy of a signed-in page in the browser for the Back button, #}
+  {# so nothing of a client's numbers is left behind on a shared computer after signing out. #}
+  <details class="user-menu" hx-history="false">
+    <summary aria-label="Your account"><span class="avatar">{{ name|initials }}</span></summary>
+    <div class="menu">
+      <p class="menu-name">{{ name }}</p>
+      <a href="{% url 'profile' %}">Profile</a>
+      <form method="post" action="{% url 'logout' %}" hx-boost="false">
+        {% csrf_token %}
+        <button type="submit">Sign out</button>
+      </form>
+    </div>
+  </details>
+  {% endwith %}
+{% endblock %}

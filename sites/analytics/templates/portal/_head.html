@@ -1,0 +1,2 @@
+{% load static %}{# The client site's own styles. On every page of it, the login page too: htmx swaps the page body only, so a stylesheet that is missing on the first page would stay missing. #}
+<link rel="stylesheet" href="{% static 'css/portal.css' %}">

@@ -1,0 +1,55 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Client users{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Client users</h1>
+      <p class="sub">The people who can sign in to the client site. Only you can add them: nobody can register.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'client_user_add' %}">Add client user</a></div>
+  </div>
+  <section class="card flush">
+    {% if users %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Company</th><th>Can open</th><th>Last sign-in</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for person in users %}
+              <tr>
+                <td><strong>{{ person.name|default:"–" }}</strong><br><span class="muted">{{ person.email }}</span></td>
+                <td><a href="{% url 'company' person.company_id %}">{{ person.company.name }}</a></td>
+                <td>{% if person.narrowed %}{{ person.narrowed }} chosen report{{ person.narrowed|pluralize }}{% else %}Every shared report{% endif %}</td>
+                <td>{% if person.last_login %}{{ person.last_login|date:"j M Y, H:i" }}{% else %}<span class="muted">Never</span>{% endif %}</td>
+                <td>
+                  {% if not person.is_active %}<span class="tag">Switched off</span>
+                  {% elif person.must_change_password %}<span class="tag info">Has to choose a password</span>
+                  {% else %}<span class="tag ok">Active</span>{% endif %}
+                </td>
+                <td class="num">
+                  <div class="row-actions">
+                    <a class="btn btn-small" href="{% url 'client_user_edit' person.pk %}">Edit</a>
+                    <a class="btn btn-small" href="{% url 'client_user_password' person.pk %}">Reset password</a>
+                    {% if person.is_active %}
+                      <a class="btn btn-small btn-danger" href="{% url 'client_user_deactivate' person.pk %}">Switch off</a>
+                    {% else %}
+                      <form method="post" action="{% url 'client_user_activate' person.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-small" type="submit">Switch on</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No client users yet</h2>
+        <p>{% if has_companies %}Add a login for each person at a company who should see its reports.{% else %}A client user belongs to a company. <a href="{% url 'company_add' %}">Add a company</a> first.{% endif %}</p>
+        <a class="btn btn-primary" href="{% url 'client_user_add' %}">Add client user</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

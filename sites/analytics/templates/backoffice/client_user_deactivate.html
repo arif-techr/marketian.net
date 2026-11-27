@@ -1,0 +1,21 @@
+{% extends "backoffice/base.html" %}
+{# Asks before a client's login is switched off. Nothing is deleted. #}
+{% block title %}Switch off a login{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'client_users' %}">Client users</a></p>
+      <h1>Switch off this login?</h1>
+    </div>
+  </div>
+  <section class="card narrow">
+    <p><strong>{{ person.name|default:person.email }}</strong> ({{ person.email }}, {{ person.company.name }}) will no longer be
+      able to sign in to the client site.</p>
+    <p class="muted">Nothing is deleted. You can switch the login on again at any time.</p>
+    <form method="post" class="actions">
+      {% csrf_token %}
+      <button class="btn btn-primary btn-danger-solid" type="submit">Switch off</button>
+      <a class="btn" href="{% url 'client_users' %}">Cancel</a>
+    </form>
+  </section>
+{% endblock %}

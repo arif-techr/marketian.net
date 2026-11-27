@@ -1,15 +1,67 @@
-{% extends "panel_base.html" %}{% load panel %}
+{% extends "panel_base.html" %}{% load panel backoffice %}
 {# The back office layout: every page of admin.marketian.net extends this and fills "content". #}
 {% block company %}<strong>Marketian</strong><small>Back office</small>{% endblock %}
 
 {% block sidebar %}
-  {% with here=request.resolver_match.url_name %}
+  {# The lit link comes from the page's URL name (backoffice/templatetags/backoffice.py). #}
+  {% with here=request.resolver_match.url_name|section %}
   <p class="nav-label">Overview</p>
   <ul>
     <li>
       <a href="{% url 'home' %}"{% if here == 'home' %} class="active" aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-        Dashboard
+        <span>Dashboard</span>
+      </a>
+    </li>
+  </ul>
+  <p class="nav-label">Clients</p>
+  <ul>
+    <li>
+      <a href="{% url 'companies' %}"{% if here == 'companies' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h4M8 11h4M8 15h4"/></svg>
+        <span>Companies</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'services' %}"{% if here == 'services' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+        <span>Services</span>
+      </a>
+    </li>
+  </ul>
+  <p class="nav-label">Reporting</p>
+  <ul>
+    <li>
+      <a href="{% url 'campaigns' %}"{% if here == 'campaigns' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>
+        <span>Campaigns</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'reports' %}"{% if here == 'reports' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-3"/></svg>
+        <span>Reports</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'client_users' %}"{% if here == 'client_users' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></svg>
+        <span>Client users</span>
+      </a>
+    </li>
+  </ul>
+  <p class="nav-label">Data</p>
+  <ul>
+    <li>
+      <a href="{% url 'sources' %}"{% if here == 'sources' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+        <span>Data sources</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'uploads' %}"{% if here == 'uploads' %} class="active" aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span>Uploads</span>
       </a>
     </li>
   </ul>

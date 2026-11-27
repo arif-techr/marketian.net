@@ -1,0 +1,11 @@
+{% extends "backoffice/form_page.html" %}
+{% block title %}{% if service %}Edit {{ service.title }}{% else %}Add service{% endif %}{% endblock %}
+{% block crumb %}{% if service %}<a href="{% url 'company' service.company_id %}">{{ service.company.name }}</a>{% else %}<a href="{% url 'services' %}">Services</a>{% endif %}{% endblock %}
+{% block heading %}{% if service %}Edit {{ service.title }}{% else %}Add service{% endif %}{% endblock %}
+{% block sub %}
+  {% if not form.fields.company.queryset.exists %}
+    <p class="notice warn">There is no company yet. <a href="{% url 'company_add' %}">Add a company</a> first.</p>
+  {% endif %}
+{% endblock %}
+{% block submit %}{% if service %}Save{% else %}Add service{% endif %}{% endblock %}
+{% block cancel %}<a class="btn" href="{% if service %}{% url 'company' service.company_id %}{% else %}{% url 'services' %}{% endif %}">Cancel</a>{% endblock %}

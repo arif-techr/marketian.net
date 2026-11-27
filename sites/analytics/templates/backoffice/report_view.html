@@ -1,0 +1,58 @@
+{% extends "backoffice/base.html" %}
+{# View as client: the report's table, built by core/tables.py from the ticked columns only. #}
+{# Nothing on this page names a column that isn't in the table. #}
+{% block title %}{{ report.title }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'reports' %}">Reports</a></p>
+      <h1>{{ report.title }}</h1>
+      <p class="sub">View as client: what {{ report.service.company.name }} sees for {{ report.service.title }}.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{% url 'report_edit' report.pk %}">Edit report</a>
+    </div>
+  </div>
+
+  {% if not report.is_shared %}
+    <p class="notice warn">This report is not shared yet: only you can see it. Tick “Shared with the client” on the edit page when it is ready.</p>
+  {% endif %}
+
+  <div class="page-head">
+    <div class="range">
+      {% for value, label in ranges %}<a href="?range={{ value }}"{% if chosen == value %} class="active" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </div>
+    <form method="get" class="actions custom-range">
+      <label for="from">From</label> <input type="date" id="from" name="from" value="{{ day_from|date:'Y-m-d' }}" required>
+      <label for="to">to</label> <input type="date" id="to" name="to" value="{{ day_to|date:'Y-m-d' }}" required>
+      <button class="btn{% if chosen == 'custom' %} btn-primary{% endif %}" type="submit">Show</button>
+    </form>
+  </div>
+
+  <section class="card flush">
+    <div class="card-head">
+      <h2>{{ day_from|date:"j M Y" }}{% if day_from != day_to %} to {{ day_to|date:"j M Y" }}{% endif %}</h2>
+      <p class="muted">{% if table.updated_at %}Last updated {{ table.updated_at|date:"j M Y, H:i" }}{% else %}No numbers have arrived for this service yet{% endif %}</p>
+    </div>
+    {% if not columns %}
+      <div class="empty">This report has no columns ticked. <a href="{% url 'report_edit' report.pk %}">Edit the report</a> and tick some.</div>
+    {% elif rows %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr>{% for column in columns %}<th{% if column.number %} class="num"{% endif %}>{{ column.label }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>{% for cell in row %}<td{% if cell.number %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr>{% for cell in totals %}<td{% if cell.number %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr></tfoot>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <p>No numbers for these days.</p>
+        <p>Either nothing has arrived for them, or no campaign is assigned to this service yet. See <a href="{% url 'campaigns' %}?service={{ report.service_id }}">its campaigns</a>.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

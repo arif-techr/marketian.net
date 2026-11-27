@@ -7,8 +7,97 @@
       <p class="sub">The back office for client reports.</p>
     </div>
   </div>
-  <section class="card">
-    <h2>Nothing to show yet</h2>
-    <p class="muted">Companies, campaigns, reports and client logins will be listed here as they are added.</p>
+
+  {% if not counts.companies %}
+    <section class="card">
+      <h2>Start by adding a company</h2>
+      <p class="muted">A company is one of your clients. After that: add the services you do for it, a data source for its
+        ad account, a report, and a login for the client.</p>
+      <a class="btn btn-primary" href="{% url 'company_add' %}">Add company</a>
+    </section>
+  {% endif %}
+
+  <div class="stats">
+    <a class="stat" href="{% url 'companies' %}">
+      <p class="stat-label">Companies</p>
+      <p class="stat-value">{{ counts.companies }}</p>
+      <p class="stat-hint">{{ counts.services }} service{{ counts.services|pluralize }}</p>
+    </a>
+    <a class="stat" href="{% url 'campaigns' %}">
+      <p class="stat-label">Campaigns</p>
+      <p class="stat-value">{{ counts.campaigns }}</p>
+      <p class="stat-hint">{% if counts.unassigned %}{{ counts.unassigned }} unassigned{% else %}All assigned{% endif %}</p>
+    </a>
+    <a class="stat" href="{% url 'reports' %}">
+      <p class="stat-label">Reports</p>
+      <p class="stat-value">{{ counts.reports }}</p>
+      <p class="stat-hint">{{ shared_reports }} shared with clients</p>
+    </a>
+    <a class="stat" href="{% url 'client_users' %}">
+      <p class="stat-label">Client users</p>
+      <p class="stat-value">{{ counts.users }}</p>
+      <p class="stat-hint">{{ active_users }} can sign in</p>
+    </a>
+  </div>
+
+  <section class="card flush">
+    <div class="card-head">
+      <div>
+        <h2>Unassigned campaigns</h2>
+        <p class="muted">No client sees these until you give them to a company's service.</p>
+      </div>
+      {% if counts.unassigned %}<a class="btn btn-primary" href="{% url 'campaigns' %}?status=unassigned">Assign them</a>{% endif %}
+    </div>
+    {% if unassigned %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Campaign</th><th>Data source</th></tr></thead>
+          <tbody>
+            {% for campaign in unassigned %}
+              <tr><td>{{ campaign.name }}</td><td>{{ campaign.source.label }}</td></tr>
+            {% endfor %}
+          </tbody>
+          {% if counts.unassigned > unassigned_shown %}
+            <tfoot><tr><td colspan="2"><a href="{% url 'campaigns' %}?status=unassigned">See all {{ counts.unassigned }} unassigned campaigns</a></td></tr></tfoot>
+          {% endif %}
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        {% if counts.campaigns %}Every campaign belongs to a company. Nothing to do here.
+        {% else %}No campaigns have arrived yet. They appear after the first upload or sync.{% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card flush">
+    <div class="card-head">
+      <div>
+        <h2>Data sources</h2>
+        <p class="muted">When each one last brought numbers in. A source with nothing new for two days is marked.</p>
+      </div>
+      <a class="btn" href="{% url 'sources' %}">All data sources</a>
+    </div>
+    {% if sources %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Name</th><th>How the numbers arrive</th><th>Last updated</th></tr></thead>
+          <tbody>
+            {% for source in sources %}
+              <tr>
+                <td><strong>{{ source.label }}</strong><br><span class="muted">{{ source.get_platform_display }}{% if source.account_id %} · {{ source.account_id }}{% endif %}</span></td>
+                <td>{{ source.get_method_display }}</td>
+                <td>{% include "backoffice/_source_state.html" %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <p>No data sources yet. Add one for each ad account, then upload its numbers.</p>
+        <a class="btn btn-primary" href="{% url 'source_add' %}">Add data source</a>
+      </div>
+    {% endif %}
   </section>
 {% endblock %}

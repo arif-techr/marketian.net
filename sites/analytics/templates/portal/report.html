@@ -1,0 +1,74 @@
+{% extends "portal/base.html" %}
+{# One report: the table with the columns the owner shared, for the chosen days. Everything here #}
+{# comes from core.tables.build_table through views.report: the page has no other data. #}
+{% block title %}{{ report.title }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>{{ report.title }}</h1>
+      <p class="sub">{{ report.service.title }} · {{ range_text }}</p>
+    </div>
+    <div class="actions">
+      {% include "portal/_range.html" %}
+      {# A file, not a page: htmx must leave this link alone. #}
+      <a class="btn" href="{{ download }}" hx-boost="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download CSV
+      </a>
+    </div>
+  </div>
+
+  {% if others %}
+    <nav class="tabs" aria-label="Reports of {{ report.service.title }}">
+      <a class="active" href="{% url 'report' report.slug %}" aria-current="page">{{ report.title }}</a>
+      {% for other in others %}<a href="{% url 'report' other.slug %}">{{ other.title }}</a>{% endfor %}
+    </nav>
+  {% endif %}
+
+  <section class="card flush">
+    {% if not headings %}
+      <div class="empty">
+        <strong>This report has nothing to show yet</strong>
+        Marketian is still setting it up. Look again later.
+      </div>
+    {% elif not rows %}
+      <div class="empty">
+        <strong>No data for these dates</strong>
+        There are no numbers for {{ range_text }}. Try a longer date range.
+      </div>
+    {% else %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              {% for heading in headings %}
+                <th{% if heading.number %} class="num"{% endif %}{% if heading.state %} aria-sort="{{ heading.state }}"{% endif %}>
+                  <a href="{{ heading.address }}" title="Sort by {{ heading.label }}">{{ heading.label }}{% if heading.state == "ascending" %} <span aria-hidden="true">↑</span>{% elif heading.state == "descending" %} <span aria-hidden="true">↓</span>{% endif %}</a>
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                {% for cell in row %}
+                  <td{% if cell.number %} class="num"{% endif %}>{% if cell.link %}<a class="cell-link" href="{{ cell.link }}" target="_blank" rel="noopener noreferrer nofollow" hx-boost="false">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}{% if cell.unit %} <span class="unit">{{ cell.unit }}</span>{% endif %}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+          {% if totals %}
+            <tfoot>
+              <tr>
+                {% for cell in totals %}
+                  <td{% if cell.number %} class="num"{% endif %}>{{ cell.text }}{% if cell.unit %} <span class="unit">{{ cell.unit }}</span>{% endif %}</td>
+                {% endfor %}
+              </tr>
+            </tfoot>
+          {% endif %}
+        </table>
+      </div>
+    {% endif %}
+    <p class="table-foot">{% if updated %}Last updated {{ updated }}{% else %}Last updated: not known yet{% endif %}</p>
+  </section>
+{% endblock %}

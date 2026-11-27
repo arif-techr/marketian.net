@@ -1,0 +1,41 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Reports</h1>
+      <p class="sub">What each client can open. A client sees only the columns you ticked, and only when the report is shared.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'report_add' %}">Add report</a></div>
+  </div>
+  <section class="card flush">
+    {% if reports %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Report</th><th>Company and service</th><th>One row for each</th><th>The report's link</th><th></th><th></th></tr></thead>
+          <tbody>
+            {% for report in reports %}
+              <tr>
+                <td><strong>{{ report.title }}</strong><br><span class="muted">{{ report.columns|length }} column{{ report.columns|length|pluralize }}</span></td>
+                <td><a href="{% url 'company' report.service.company_id %}">{{ report.service }}</a></td>
+                <td>{{ report.get_level_display }}</td>
+                <td><input class="copy" type="text" readonly value="{{ report.link }}" aria-label="Link of {{ report.title }}, for copying"></td>
+                <td>{% if report.is_shared %}<span class="tag ok">Shared</span>{% else %}<span class="tag">Draft</span>{% endif %}</td>
+                <td class="num">
+                  <a class="btn btn-small" href="{% url 'report_view' report.pk %}">View as client</a>
+                  <a class="btn btn-small" href="{% url 'report_edit' report.pk %}">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No reports yet</h2>
+        <p>{% if has_services %}Add a report: choose a company's service and tick the columns the client may see.{% else %}A report belongs to a company's service. <a href="{% url 'company_add' %}">Add a company</a> and a service first.{% endif %}</p>
+        <a class="btn btn-primary" href="{% url 'report_add' %}">Add report</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "backoffice/base.html" %}
+{# A page that is one form. A page fills: title, crumb (the link back), heading, sub, #}
+{# fields (default: every field of "form", in order), submit (the button's words) and cancel. #}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb">{% block crumb %}{% endblock %}</p>
+      <h1>{% block heading %}{% endblock %}</h1>
+      {% block sub %}{% endblock %}
+    </div>
+  </div>
+  <section class="card narrow">
+    {# A form that sends a file is sent the plain way (no htmx), so the file always goes with it. #}
+    <form method="post" class="form"{% if form.is_multipart %} enctype="multipart/form-data" hx-boost="false"{% endif %}>
+      {% csrf_token %}
+      {% if form.errors %}<p class="notice error" role="alert">Something needs a second look. See the notes below.</p>{% endif %}
+      {{ form.non_field_errors }}
+      {% block fields %}
+        {% for field in form %}{% include "backoffice/_field.html" %}{% endfor %}
+      {% endblock %}
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">{% block submit %}Save{% endblock %}</button>
+        {% block cancel %}{% endblock %}
+      </div>
+    </form>
+  </section>
+  {% block after %}{% endblock %}
+{% endblock %}
