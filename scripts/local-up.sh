@@ -123,7 +123,7 @@ for pair in accounts:sites/accounts metadata:sites/metadata links:sites/links tr
 done
 
 echo "==> Marketian account (accounts.localhost)"
-docker compose up -d --build accounts
+docker compose up -d --build postgres accounts
 for attempt in $(seq 1 30); do
   docker compose exec -T accounts python manage.py check >/dev/null 2>&1 && break
   sleep 2
@@ -139,7 +139,11 @@ for pair in marketian:sites/marketian metadata:sites/metadata links:sites/links 
 done
 
 echo "==> Building and starting everything (the first time takes several minutes)"
-docker compose up -d --build --remove-orphans
+if ! docker compose up -d --build --remove-orphans; then
+  # Right after a long build a slow start can miss its health check: once more, without building.
+  echo "==> Some services were slow to start: trying once more"
+  docker compose up -d --remove-orphans
+fi
 docker compose exec -T proxy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || true
 docker compose ps
 

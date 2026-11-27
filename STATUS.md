@@ -35,9 +35,8 @@ cd marketian.net
 `scripts\local-up.cmd you@example.com` (Command Prompt) or `bash scripts/local-up.sh you@example.com`
 (Git Bash) starts all 7 sites at `http://<site>.localhost`, Tracking and SMS included. SMS runs on the
 Laravel API + MariaDB for now; the Django API starts with `--profile sms-django`.
-**Not yet seen running end to end:** on the main PC the build stopped because drive C: was full
-(Docker's 15 GB disk file is there). Free space or move it (Docker Desktop → Settings → Resources →
-Disk image location), restart Docker Desktop, run the command again.
+Seen running on the main PC on 27 Nov: all 7 sites answer and every product reaches the Marketian
+account. Not yet clicked through by hand: signing up and signing in to each product.
 
 `sites/sms` was synced with hivesms-lab `mz-sms-vps` and renamed to **Marketian SMS** in the panel.
 
