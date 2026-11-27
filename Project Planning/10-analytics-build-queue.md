@@ -111,7 +111,7 @@ wins within a method; "starts with" vs "contains"; case-insensitive; inactive ru
 stays `service=None`; deleting a rule + `apply_rules()` unassigns; `preview` reports moves without saving;
 a campaign never ends with two services (Review focus 3).
 
-### ⬜ Task 3: Column catalogue and report tables
+### ✅ Task 3: Column catalogue and report tables
 
 **Produces (`core/columns.py`):** `COLUMNS: dict[str, Column]` with keys `day, campaign, ad_group, ad,
 final_url, placement, impressions, clicks, ctr, cost, cpc, conversions`; `Column(key, label, kind['dimension'|'metric'], levels)`;
