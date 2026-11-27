@@ -87,7 +87,7 @@ Also: `Dockerfile`, `docker/entrypoint.sh`, `docker-compose.yml` (service `analy
 Layout CSS in `static/css/panel.css` following the Marketian SMS dashboard: 245px left sidebar with
 grouped links, company box under the logo, top bar with initials, stat cards, tables.
 
-### ⬜ Task 2: Models and campaign assignment
+### ✅ Task 2: Models and campaign assignment
 
 **Produces (`core/models.py`):** `Company(name, slug, contact_name, email, phone, address, is_active)`;
 `Service(company, kind[google_ads|meta_ads|seo|other], title, is_active)`;
