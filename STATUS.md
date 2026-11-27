@@ -63,6 +63,21 @@ Project skills in `.claude/skills/` load in Claude Code on any PC with this repo
 `marketian-security-review`, `marketian-docs-and-commits`. Workflow, pre-deploy check and debugging
 skills come from the claude.ai organisation.
 
+## Claude Code and Codex (27 Nov)
+
+Both read the same project rules: `CLAUDE.md` (Claude Code) and `AGENTS.md` (Codex), which also point
+Codex at the project skills in `.claude/skills/`. On each PC, once:
+
+```bash
+uv tool install graphifyy          # the code map tool
+graphify install --platform claude && graphify claude install
+graphify install --platform codex  && graphify codex install
+graphify update .                  # build the map (graphify-out/, not in git)
+```
+
+Superpowers (planning, test-first, debugging skills): in Claude Code it comes with the claude.ai
+account; in the Codex app, Plugins → Coding → Superpowers → `+`.
+
 ## Sign-up fix (18 Nov, not deployed)
 
 Visitors couldn't create a Marketian account: accounts required clicking an email link, and email

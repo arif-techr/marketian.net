@@ -43,6 +43,7 @@ Thumbs.db
 
 # --- Code map and per-PC Claude settings ---------------------------------------------
 # Rebuilt with `graphify update .`; the hooks in settings.json hold this PC's own paths
-# (recreate them with `graphify claude install`).
+# (recreate them with `graphify claude install` and `graphify codex install`).
 graphify-out/
 /.claude/settings.json
+/.codex/hooks.json
