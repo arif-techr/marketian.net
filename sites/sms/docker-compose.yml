@@ -1,0 +1,195 @@
+# Marketian SMS (sms.marketian.net). Not in the root docker-compose.yml yet (not live):
+# started by docker-compose.local.yml.
+#
+# The Next.js panel (sms-web) talks to one API over /api/v1:
+#   - now:    sms-laravel, the original Laravel API with MariaDB (works fully)
+#   - target: sms-api, the Django API with its own PostgreSQL (sms-db) and Redis. It answers the
+#             same contract but is still being built, so it only starts with:
+#               docker compose --profile sms-django up -d
+#             When it is complete: set SMS_API_URL=http://sms-api:8000/api/v1 in .env and
+#             delete the four Laravel services below.
+# The proxy reaches the panel as "sms-web:3000"; nothing else is reachable from outside.
+
+x-laravel: &laravel
+  build: ./laravel
+  image: sms-laravel
+  env_file: .env
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: http://sms-laravel
+    FRONTEND_URL: ${APP_URL:?Set APP_URL in sites/sms/.env}
+    DB_CONNECTION: mysql
+    DB_HOST: sms-mariadb
+    DB_PORT: "3306"
+    LOG_CHANNEL: stderr
+    SESSION_DRIVER: array
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    QUEUE_WORKER_VIA_SCHEDULER: "true"
+    DOCUMENTS_DISK: local
+  volumes:
+    - sms-laravel-storage:/var/www/html/storage
+  networks:
+    - sms-private
+    - sms-data
+
+x-django: &django
+  build: ./api
+  image: sms-api
+  profiles: ["sms-django"]
+  env_file: .env
+  environment:
+    POSTGRES_HOST: sms-db
+    REDIS_URL: redis://sms-redis:6379/0
+  depends_on:
+    sms-db: { condition: service_healthy }
+    sms-redis: { condition: service_healthy }
+  networks:
+    - sms-private
+    - sms-data
+  restart: unless-stopped
+
+services:
+  sms-web:
+    build:
+      context: ./web
+      target: web
+      args:
+        # Baked into the marketing pages: rebuild after changing it.
+        APP_URL: ${APP_URL:?Set APP_URL in sites/sms/.env}
+    image: sms-web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LARAVEL_API_URL: ${SMS_API_URL:-http://sms-laravel/api/v1}
+      LARAVEL_FEATURES: ${LARAVEL_FEATURES:-all}
+      WORKER_IN_PROCESS: "false"
+      # Required by the panel's settings check. With every feature on the API it isn't queried.
+      DATABASE_URL: mysql://${DB_USERNAME:-smsflow}:${DB_PASSWORD:?Set DB_PASSWORD in sites/sms/.env}@sms-mariadb:3306/${DB_DATABASE:-smsflow}
+      LOCAL_DATA_DIR: /app/data
+    volumes:
+      - sms-webdata:/app/data
+    depends_on:
+      sms-laravel: { condition: service_healthy }
+    networks:
+      - sms-private
+      - web-proxy
+
+  # --- Now: the Laravel API ------------------------------------------------------------
+  sms-laravel:
+    <<: *laravel
+    restart: unless-stopped
+    depends_on:
+      sms-laravel-setup: { condition: service_completed_successfully }
+
+  # One-shot: creates the tables on an empty database, then the example plans and packages.
+  sms-laravel-setup:
+    <<: *laravel
+    user: www-data
+    restart: "no"
+    command: ["sh", "-c", "php artisan migrate --force --no-ansi && php artisan platform:bootstrap-catalog --no-ansi"]
+    healthcheck:
+      disable: true
+    depends_on:
+      sms-mariadb: { condition: service_healthy }
+
+  # Sends queued SMS and emails, launches campaigns and runs housekeeping.
+  sms-laravel-scheduler:
+    <<: *laravel
+    user: www-data
+    restart: unless-stopped
+    stop_grace_period: 60s
+    command: ["php", "artisan", "schedule:work", "--no-ansi"]
+    healthcheck:
+      disable: true
+    depends_on:
+      sms-laravel-setup: { condition: service_completed_successfully }
+
+  sms-mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-smsflow}
+      MARIADB_USER: ${DB_USERNAME:-smsflow}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in sites/sms/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in sites/sms/.env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - sms-mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - sms-data
+
+  # --- Target: the Django API (profile sms-django) ---------------------------------------
+  sms-api:
+    <<: *django
+    networks:
+      - sms-private
+      - sms-data
+      # Signing in talks to accounts.marketian.net, which the proxy answers on this network.
+      - web-proxy
+
+  sms-worker:
+    <<: *django
+    command: celery -A product worker --loglevel=info --concurrency=2
+    environment:
+      POSTGRES_HOST: sms-db
+      REDIS_URL: redis://sms-redis:6379/0
+      RUN_MIGRATIONS: "0"  # sms-api applies them
+    healthcheck:
+      disable: true
+
+  sms-db:
+    image: postgres:17-alpine
+    profiles: ["sms-django"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sms}
+      POSTGRES_USER: ${POSTGRES_USER:-sms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in sites/sms/.env}
+    volumes:
+      - sms-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sms} -d ${POSTGRES_DB:-sms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sms-data
+
+  sms-redis:
+    image: redis:7-alpine
+    profiles: ["sms-django"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - sms-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - sms-data
+
+volumes:
+  sms-webdata:
+  sms-laravel-storage:
+  sms-mariadb-data:
+  sms-pgdata:
+  sms-redisdata:
+
+networks:
+  # The app's own services. Has internet access (the SMS gateway) but no other site joins it.
+  sms-private:
+  # Databases and Redis only: no internet at all.
+  sms-data:
+    internal: true
+  # Shared with the proxy.
+  web-proxy:
+    name: web-proxy

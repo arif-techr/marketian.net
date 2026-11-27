@@ -1,0 +1,13 @@
+# Everything on your own computer, including the sites that aren't live yet (Tracking, SMS).
+# Use scripts/local-up.sh: it creates the .env files, the databases and the sign-in
+# registrations, then starts this file. Never used on the server.
+#
+#   bash scripts/local-up.sh you@example.com     first time, and after pulling changes
+#   bash scripts/local-up.sh down                stop (data stays in Docker volumes)
+
+name: marketian-net
+
+include:
+  - docker-compose.yml
+  - sites/tracking/docker-compose.yml
+  - sites/sms/docker-compose.yml

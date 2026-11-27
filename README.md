@@ -218,7 +218,7 @@ The wildcard DNS record means there is nothing to change in hPanel. The new prod
 
 ## Run everything on your computer (Docker)
 
-The whole server, exactly as on the VPS, on your own computer: every site at a `*.localhost` address over plain http (browsers send `*.localhost` to your computer by themselves).
+The whole server, exactly as on the VPS, on your own computer: every site at a `*.localhost` address over plain http (browsers send `*.localhost` to your computer by themselves). This also starts the two sites that aren't live yet, Tracking and SMS.
 
 | Site | Address |
 |---|---|
@@ -227,19 +227,40 @@ The whole server, exactly as on the VPS, on your own computer: every site at a `
 | Metadata | http://metadata.localhost |
 | Links | http://links.localhost |
 | WhatsApp broadcaster | http://wa.localhost |
+| Tracking | http://tracking.localhost |
+| Marketian SMS | http://sms.localhost |
 
-1. Create every `.env` (the same files as on the server, with local values): `DEBUG=False`, `SECURE_SSL_REDIRECT=False`, and the addresses above instead of the real domains, e.g. `ALLOWED_HOSTS=accounts.localhost` and `CSRF_TRUSTED_ORIGINS=http://accounts.localhost`. Accounts and Metadata also need `SECURE_COOKIES=False`; accounts `PRODUCTS_DOMAIN=localhost`; products `ACCOUNTS_URL=http://accounts.localhost`; the broadcaster `DJANGO_SECURE=false`.
-2. Then, from the repo root in Git Bash:
-   ```bash
-   export CADDYFILE=Caddyfile.local                 # plain http, *.localhost names
-   bash scripts/create-db.sh accounts && bash scripts/create-db.sh metadata && bash scripts/create-db.sh links
-   docker compose up -d --build
-   docker compose exec accounts python manage.py register_product metadata http://metadata.localhost
-   docker compose exec accounts python manage.py register_product links http://links.localhost
-   docker compose exec accounts python manage.py register_product wa http://wa.localhost
-   docker compose up -d metadata links wa-backend wa-worker wa-beat   # after pasting the client IDs into their .env
-   ```
-3. Stop with `docker compose down` (data stays in Docker volumes); start again with `CADDYFILE=Caddyfile.local docker compose up -d`.
+With Docker Desktop running, from the repo root in Git Bash:
+
+```bash
+bash scripts/local-up.sh you@example.com    # first time; that Marketian account may use the /admin/ pages
+bash scripts/local-up.sh                    # later: start again, or rebuild after a git pull
+bash scripts/local-up.sh down               # stop (data stays in Docker volumes)
+```
+
+The script does everything the server setup does by hand, and only what is still missing:
+
+1. Creates every `.env` from its `.env.example` with new random secrets and local values (`*.localhost` hosts, `SECURE_SSL_REDIRECT=False`, `SECURE_COOKIES=False`, `ACCOUNTS_URL=http://accounts.localhost`, emails printed in the logs).
+2. Creates the databases on the shared PostgreSQL (`accounts`, `metadata`, `links`, `tracking`).
+3. Registers each product with the Marketian account and writes its client ID and secret.
+4. Builds and starts [docker-compose.local.yml](docker-compose.local.yml): the root `docker-compose.yml` plus `sites/tracking` and `sites/sms`.
+
+Other commands need the same two settings the script uses:
+
+```bash
+export COMPOSE_FILE=docker-compose.local.yml CADDYFILE=Caddyfile.local
+docker compose ps
+docker compose logs -f sms-web
+docker compose up -d --build links          # rebuild one site after changing its code
+```
+
+To use the admin pages, sign up at http://accounts.localhost with the email you gave the script, then mark it verified (email isn't sent locally):
+
+```bash
+docker compose exec accounts python manage.py shell -c "from allauth.account.models import EmailAddress as E; print(E.objects.update(verified=True))"
+```
+
+SMS runs on the original Laravel API and MariaDB for now. The Django API being built to replace it starts with `docker compose --profile sms-django up -d` (see [sites/sms/README.md](sites/sms/README.md)).
 
 Local `.env` files never go to git. Running the Django tests with them present: add `DEBUG=True POSTGRES_DB= CANONICAL_HOST=` in front of the test command.
 

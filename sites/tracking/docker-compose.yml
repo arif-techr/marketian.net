@@ -1,0 +1,47 @@
+# tracking.marketian.net: server-side tracking dashboard.
+# Signs people in through accounts.marketian.net; its database lives on the
+# shared PostgreSQL server in ../../infra (created with: scripts/create-db.sh tracking).
+# Not in the root docker-compose.yml yet (not live): started by docker-compose.local.yml.
+
+services:
+  tracking-web:
+    build: ./web
+    image: tracking-web
+    restart: unless-stopped
+    env_file: web/.env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_URL: redis://tracking-redis:6379/0
+    depends_on:
+      tracking-redis: { condition: service_healthy }
+    networks:
+      - shared-db
+      - web-proxy
+      - tracking-private
+
+  tracking-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - tracking-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - tracking-private
+
+volumes:
+  tracking-redisdata:
+
+networks:
+  # Redis only: no internet, no other site.
+  tracking-private:
+    internal: true
+  shared-db:
+    name: shared-db
+    internal: true
+  web-proxy:
+    name: web-proxy

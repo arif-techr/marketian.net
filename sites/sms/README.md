@@ -6,7 +6,8 @@ a prepaid wallet with VAT invoices, a REST API with scoped keys and signed webho
 operator admin console. Sends through the Automas gateway.
 
 **Status: being rebuilt, not live.** This site isn't in the root `docker-compose.yml` yet, so
-`scripts/deploy.sh` doesn't start it. Plan and task list: [Project Planning/08-sms-plan.md](../../Project%20Planning/08-sms-plan.md).
+`scripts/deploy.sh` doesn't start it. On your own computer it runs at http://sms.localhost
+(`bash scripts/local-up.sh`, see "In Docker" below). Plan and task list: [Project Planning/08-sms-plan.md](../../Project%20Planning/08-sms-plan.md).
 
 ## Layout
 
@@ -35,6 +36,19 @@ sites/sms/
 
 The original docs in `docs/` describe the current Laravel/MariaDB version; the API reference
 (`docs/11-laravel-api-reference.md`) is the contract the Django API must keep.
+
+## In Docker
+
+[docker-compose.yml](docker-compose.yml) and one `.env` (from [.env.example](.env.example)) run it all:
+
+| Service | What | Starts |
+|---|---|---|
+| `sms-web` | Next.js panel; the proxy sends sms.marketian.net here | always |
+| `sms-laravel`, `sms-laravel-scheduler`, `sms-laravel-setup`, `sms-mariadb` | the original API, its queue and its database | always (until Django replaces it) |
+| `sms-api`, `sms-worker`, `sms-db`, `sms-redis` | the Django API, Celery, PostgreSQL 17, Redis | only with `--profile sms-django` |
+
+The panel calls `SMS_API_URL` (empty = Laravel). When the Django API answers the whole contract, set
+`SMS_API_URL=http://sms-api:8000/api/v1`, drop the profile and delete the four Laravel services.
 
 ## Syncing from hivesms-lab
 

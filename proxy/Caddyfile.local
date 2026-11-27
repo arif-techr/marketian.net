@@ -30,3 +30,13 @@ http://wa.localhost {
 	}
 	reverse_proxy wa:80
 }
+
+# Not live yet: only started by docker-compose.local.yml.
+http://tracking.localhost {
+	reverse_proxy tracking-web:8000
+}
+
+http://sms.localhost {
+	encode zstd gzip
+	reverse_proxy sms-web:3000
+}

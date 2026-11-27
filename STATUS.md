@@ -26,7 +26,7 @@ cd marketian.net
 | marketian, accounts, metadata, links, tracking/web | `python -m venv .venv` in the repo root, then `pip install -r sites/<site>/requirements.txt` (on Python 3.15 leave out psycopg; tests use SQLite) |
 | sms/api | Python **3.12**: see [sites/sms/api/README.md](sites/sms/api/README.md) |
 | wa | Python 3.12 in `sites/wa/backend/.venv`: see [sites/wa/README.md](sites/wa/README.md) |
-| Whole server locally | Docker Desktop; copy each `.env.example` to `.env` (`infra/` and every site), then `CADDYFILE=Caddyfile.local docker compose up -d --build` and open `http://<site>.localhost` |
+| Whole server locally | Docker Desktop, then `bash scripts/local-up.sh you@example.com` (creates every `.env`, the databases and the sign-in registrations, starts all 7 sites). Open `http://<site>.localhost`. See README "Run everything on your computer" |
 
 `.env` files are never in git: each PC (and the server) keeps its own.
 
