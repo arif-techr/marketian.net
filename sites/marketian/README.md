@@ -87,3 +87,13 @@ Messages are always saved, even if email sending fails. To fix failures, check t
 ```bash
 python manage.py test core mailer
 ```
+
+## Real content
+
+The profile, services, projects, skills and experience come from the owner's other site, ainiloy.com:
+
+```bash
+python tools/pull_ainiloy.py               # refresh core/content/ from ainiloy.com's API
+python manage.py load_content              # fill the sections that are still empty
+python manage.py load_content --replace    # replace them all (tools and messages are never touched)
+```

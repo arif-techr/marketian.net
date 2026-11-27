@@ -13,6 +13,7 @@
     <p class="lead">{{ project.summary }}</p>
     <dl class="meta-row">
       {% if project.client %}<div><dt>Client</dt><dd>{{ project.client }}</dd></div>{% endif %}
+      {% if project.role %}<div><dt>Role</dt><dd>{{ project.role }}</dd></div>{% endif %}
       {% if project.completed %}<div><dt>Completed</dt><dd>{{ project.completed|date:"F Y" }}</dd></div>{% endif %}
       <div><dt>Category</dt><dd>{{ project.category }}</dd></div>
       {% if project.live_url %}<div><dt>Live</dt><dd><a href="{{ project.live_url }}" target="_blank" rel="noopener">Visit site {% icon "external" 14 %}</a></dd></div>{% endif %}
@@ -37,8 +38,15 @@
     {% endif %}
 
     <div class="prose">
+      {% if project.overview %}<h2>Overview</h2>{{ project.overview|linebreaks }}{% endif %}
       {% if project.challenge %}<h2>The challenge</h2>{{ project.challenge|linebreaks }}{% endif %}
       {% if project.solution %}<h2>The solution</h2>{{ project.solution|linebreaks }}{% endif %}
+      {% if project.feature_list %}
+        <h2>Key features</h2>
+        <ul class="check-list">
+          {% for feature in project.feature_list %}<li>{% icon "check" 16 %} {{ feature }}</li>{% endfor %}
+        </ul>
+      {% endif %}
     </div>
 
     {% if project.tag_list %}

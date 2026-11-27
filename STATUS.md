@@ -48,6 +48,12 @@ Docker. Details: `sites/sms/README.md`, "Sign-in".
 "Coming soon". Which tools appear there: admin → Tools → "Show on home". Deploying the portfolio also
 brings the admin sign-in change, so do the steps below first.
 
+**Portfolio content (27 Nov, not on live yet):** the real profile, services, projects, skills and experience
+come from ainiloy.com. After deploying the portfolio, load them on the server with
+`docker compose exec marketian python manage.py load_content --replace` (replaces the services, projects,
+skills, experience and profile text there, removes the demo testimonials; tools, photo and messages stay).
+To refresh from ainiloy.com later: `python sites/marketian/tools/pull_ainiloy.py`, commit, deploy, load again.
+
 ## Before the next deploy (admin pages now use the Marketian account)
 
 The admin pages (`/admin/`) of the portfolio, metadata and links no longer have a password form. Do this on
@@ -113,6 +119,7 @@ Before using the admin pages: your own email must be verified on accounts. Until
 - Mailbox password for `no-reply@marketian.net` (Namecheap) in `sites/marketian/.env` and `sites/accounts/.env`
   on the server, and `EMAIL_HOST=mail.marketian.net` in accounts: email doesn't send until then.
 - Link a WhatsApp number at wa.marketian.net (admin password: `grep ADMIN_PASSWORD /opt/sites/sites/wa/.env`).
-- Portfolio content on the live site: profile, photo, projects, skills (https://marketian.net/admin/).
+- Portfolio on the live site: run `load_content --replace` after the deploy (above), then add your photo and
+  CV in https://marketian.net/admin/ → Site profile (ainiloy.com has no portrait to copy).
 - Nightly backups aren't scheduled yet (`crontab`, see README "Backups").
 - Metadata: decide what the product does.

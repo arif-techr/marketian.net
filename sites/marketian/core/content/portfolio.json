@@ -1,0 +1,475 @@
+{
+ "source": "https://ainiloy.com",
+ "profile": {
+  "name": "A.I. Niloy",
+  "role": "Full Stack Developer & Digital Marketer",
+  "tagline": "A developer who understands marketing, and a marketer who can build.",
+  "short_bio": "I plan and run performance campaigns on Meta, Google, TikTok and LinkedIn, set up the tracking that proves what works, and build the WordPress, WooCommerce and custom websites that turn that traffic into customers.",
+  "about": "I'm Md. Ariful Islam — A.I. Niloy online — a full stack developer and digital marketer from Rajshahi, Bangladesh. I build responsive web applications, WordPress and WooCommerce stores, and the APIs and integrations behind them, and I plan and run the campaigns that bring those sites their visitors.\n\nMost growth problems sit between the ads and the website. Campaigns that send traffic to a page that does not convert. A store that cannot tell where its customers came from. A pixel that fires on the wrong event. These gaps open up when marketing and development are handled by people who never talk to each other.\n\nSince 2021 I have run awareness, engagement and sales campaigns for local brands such as Aura Bangladesh, Happy Hauls, Dough & Cheez and Bengali Voj. Since 2023 I have worked as a digital marketing vendor for Super Star Group, running awareness, GDN, sales and engagement campaigns, and since 2025 for Caltex Astro Engineering Ltd. (Havoline).\n\nAlongside the campaigns I build websites: WordPress and WooCommerce stores for brands like theaurabd.com, and custom web apps in Django and React such as ainurl.pro, a link shortener with click analytics and QR codes.\n\nI studied Computer Science and Engineering — a B.Sc at Varendra University (2020 – 2024) and an M.Sc at Rajshahi University (2024 – 2025) — which is why I am as comfortable reading a stack trace as a campaign report.",
+  "email": "hello@ainiloy.com",
+  "phone": "+880 1716-389900",
+  "whatsapp": "8801716389900",
+  "location": "Rajshahi, Bangladesh",
+  "available_for_work": true,
+  "years_experience": 5,
+  "projects_completed": 14,
+  "happy_clients": 14
+ },
+ "services": [
+  {
+   "title": "Performance Marketing",
+   "icon": "megaphone",
+   "summary": "Meta, TikTok and LinkedIn ad campaigns planned around one clear goal — awareness, engagement or sales — and optimised on real data.",
+   "description": "Paid social works when every campaign has a job, an audience and a way to measure it. I plan and run awareness, engagement and sales campaigns on Meta (Facebook and Instagram), TikTok and LinkedIn, then improve them week by week through audience targeting, creative testing and data analysis.\n\nThis is the work I do for Super Star Group, Havoline and local brands like Aura Bangladesh and Bengali Voj: campaigns aligned with business objectives, and a brand that looks and sounds the same on every platform.",
+   "features": "Strategy: Objectives, audiences, budget split and the numbers we will judge success by.\nCampaign setup: Awareness, engagement, traffic and sales campaigns on Meta, TikTok and LinkedIn.\nCreative testing: Several creatives and messages tested against each other to find what works.\nOptimisation: Audiences, placements and budgets adjusted on real performance data.\nReporting: Clear reports on spend, reach, engagement and sales."
+  },
+  {
+   "title": "Google Ads",
+   "icon": "chart",
+   "summary": "Search, Display (GDN) and YouTube campaigns that reach people when they are looking — with conversion tracking set up properly.",
+   "description": "Google Ads puts a business in front of people at the moment they search, browse or watch. I set up and manage Search, Display (GDN) and YouTube campaigns, with GA4 and Google Tag Manager tracking so every conversion is counted.\n\nGDN campaigns are part of my ongoing work for Super Star Group, alongside YouTube marketing campaigns that are measured on real, data-driven results.",
+   "features": "Search campaigns: Keyword research, ad copy and bidding for people already looking.\nDisplay (GDN): Visual campaigns for awareness and remarketing across Google's network.\nYouTube campaigns: Video ads for reach and engagement.\nConversion tracking: GA4 and Google Tag Manager set up so results are measured.\nOptimisation: Bids, keywords, audiences and placements improved over time."
+  },
+  {
+   "title": "Search Engine Optimisation (SEO)",
+   "icon": "search",
+   "summary": "On-page and technical SEO so the right people find your site on Google — researched with Ahrefs, Semrush and Search Console.",
+   "description": "SEO brings visitors who are already looking for what you offer, without paying for every click. I research keywords and competitors with Ahrefs and Semrush, fix the technical issues that hold a site back, and improve pages so they match what people search for.\n\nBecause I also build websites, I can fix SEO problems in the site itself — speed, structure, rendering and markup — not just write a report about them.",
+   "features": "Keyword research: Ahrefs, Semrush and Google Trends to find what your customers search for.\nTechnical SEO: Indexing, speed, structure and rendering issues found and fixed.\nOn-page SEO: Titles, descriptions, headings, content and internal links improved.\nMonitoring: Search Console and GA4 to track queries, rankings and traffic."
+  },
+  {
+   "title": "Social Media Marketing",
+   "icon": "share",
+   "summary": "A consistent, engaging presence on Facebook, Instagram, TikTok and YouTube that builds the brand and grows the audience.",
+   "description": "Social media is where most people meet a brand first. I plan content, create on-brand creatives with Photoshop, Illustrator and Canva, and run engagement campaigns that grow the audience and keep the brand consistent across every platform.\n\nSince 2021 I have done this for local brands such as Aura Bangladesh, Happy Hauls, Dough & Cheez and Bengali Voj.",
+   "features": "Content strategy: What to post, where and when.\nCreatives: On-brand designs with Photoshop, Illustrator and Canva.\nEngagement campaigns: Paid support for the posts that matter.\nPerformance review: Engagement and reach tracked and improved."
+  },
+  {
+   "title": "WordPress & WooCommerce Development",
+   "icon": "palette",
+   "summary": "Business websites and online stores on WordPress and WooCommerce — fast, easy to manage and built to sell.",
+   "description": "WordPress and WooCommerce let a business run its own website and store without a developer for every change. I design, build and optimise WordPress sites and WooCommerce stores with Elementor and Divi — from corporate sites like Super Star Group's to stores like AURA Bangladesh and Omnikrate.\n\nEvery site is built with marketing in mind: tracking installed, pages fast, and landing pages designed with UI/UX best practices so visitors turn into customers.",
+   "features": "Website builds: WordPress sites with Elementor or Divi.\nOnline stores: WooCommerce with products, payments, accounts and order tracking.\nLanding pages: Built with UI/UX best practices for campaigns.\nOptimisation: Speed, rendering and conversion improvements.\nTracking: Meta Pixel, Conversions API, GA4 and Tag Manager installed."
+  },
+  {
+   "title": "Custom Web Development",
+   "icon": "code",
+   "summary": "Web apps and APIs built from scratch with Django, FastAPI, React, Next.js, Nuxt and Tailwind when an off-the-shelf solution will not do.",
+   "description": "Some ideas do not fit a theme or a plugin. For those I build custom web applications: Python back ends with Django or FastAPI, JavaScript front ends with React, Next.js, Vue or Nuxt, and Tailwind interfaces.\n\nMy own products are built this way — AinURL, a link shortener with click analytics and QR codes, and an AI tool that writes generated metadata into images — each with custom mailing systems and full tracking integrated.",
+   "features": "Back end: Django and FastAPI applications and APIs.\nFront end: React, Next.js, Vue and Nuxt interfaces with Tailwind.\nIntegrations: Third-party APIs, mailing systems and tracking.\nOptimisation: Clean, efficient code and fast, responsive pages."
+  },
+  {
+   "title": "Tracking, Analytics & Automation",
+   "icon": "chart",
+   "summary": "GA4, Google Tag Manager, Meta Pixel and Conversions API set up correctly, clear Looker Studio reports, and n8n workflows that do the repetitive work.",
+   "description": "Marketing decisions are only as good as the data behind them. I set up GA4, Google Tag Manager, Meta Pixel and the Conversions API so every visit and sale is counted, build Looker Studio reports that show what matters, and troubleshoot the technical issues that break tracking.\n\nWith n8n I automate the repetitive work — moving leads, sending follow-ups and pulling reports — so nothing slips through.",
+   "features": "Tracking setup: GA4, Google Tag Manager, Meta Pixel and Conversions API.\nReporting: Looker Studio dashboards and Excel / G-Suite reports.\nTroubleshooting: Technical analysis of website and campaign tracking issues.\nAutomation: n8n workflows connecting your tools."
+  }
+ ],
+ "projects": [
+  {
+   "title": "AinURL — Link Shortener & Analytics",
+   "slug": "ainurl",
+   "category": "SaaS / Link Management",
+   "client": "Personal project",
+   "role": "Founder & Full Stack Developer",
+   "summary": "A link-shortening and management tool with click analytics, QR codes, custom links and a custom mailing system.",
+   "overview": "AinURL creates short, memorable links with professional analytics. Every click is tracked with location and device details, links can be shared as QR codes, and registered users get custom links. It is my own product, built with a React front end on a Python Django back end.",
+   "challenge": "Marketers share links everywhere — ads, social posts, messages, print — but most short-link tools either hide the analytics behind a paywall or do not show enough detail to judge a campaign.",
+   "solution": "I built the back end in Django for link creation, redirects and click logging, and the front end in React for a fast, simple dashboard. Tracking and a custom mailing-system API were integrated from the start, so the product could measure and communicate with its own users.\n\nA web app where anyone can shorten a link in a second, and registered users manage their links, see click analytics by location and device, download QR codes and use custom links — with API documentation for developers.",
+   "features": "Instant short links with no limit\nClick analytics with location and device details\nQR code generation\nCustom links for registered users\nCustom domain support\nAPI for developers\nCustom mailing system",
+   "results": "A live product at ainurl.pro, combining my development and marketing work in one tool.",
+   "tags": "REST API, Python, Django, React",
+   "live_url": "https://ainurl.pro",
+   "featured": true,
+   "cover": "ainurl.jpg"
+  },
+  {
+   "title": "Omnikrate",
+   "slug": "omnikrate",
+   "category": "E-commerce / Digital Products",
+   "client": "Personal project",
+   "role": "Owner & Developer",
+   "summary": "An e-commerce site ready to sell software licences and ebooks, with a custom mailing system and full tracking.",
+   "overview": "Omnikrate is a WordPress store set up to sell digital products — software licences and ebooks. It has a custom mailing-system API for delivery and follow-up, and every kind of tracking integrated so campaigns can be measured from the first click to the sale.",
+   "challenge": "Digital products need instant delivery, reliable follow-up emails and accurate tracking — otherwise ad spend cannot be tied to sales.",
+   "solution": "I built the store on WordPress and WooCommerce, integrated a custom mailing-system API for delivery and follow-ups, and set up the full tracking stack so every campaign can be measured.\n\nA ready-to-sell digital product store with automated email delivery and complete conversion tracking.",
+   "features": "WooCommerce store for licences and ebooks\nCustom mailing-system API\nFull conversion tracking\nReady for paid campaigns",
+   "results": "A store ready to sell, where every sale can be traced back to the campaign that brought it.",
+   "tags": "WordPress, WooCommerce, Google Analytics 4, Google Tag Manager, Meta Pixel & CAPI",
+   "live_url": "https://omnikrate.com",
+   "featured": true,
+   "cover": "omnikrate.jpg"
+  },
+  {
+   "title": "AURA Bangladesh",
+   "slug": "aura-bangladesh",
+   "category": "E-commerce / Fashion",
+   "client": "Aura Bangladesh",
+   "role": "Web Developer & Digital Marketer",
+   "summary": "Online store for handloom Dhakai Jamdani sarees and custom creations, with customer accounts and order tracking.",
+   "overview": "AURA Bangladesh sells handloom Dhakai Jamdani sarees, two-pieces and custom creations. I built the WooCommerce store and also run digital marketing campaigns for the brand.",
+   "challenge": "A handloom brand with a strong following on social media needed a proper store, where customers could browse collections, order and track their orders, and where campaigns could send traffic.",
+   "solution": "I built the store on WordPress and WooCommerce around the brand’s collections, and connected it to the brand’s social media marketing so campaigns lead straight to products.\n\nA WooCommerce store with collections from budget to masterwork weaves, custom creations, a bridal-tales collection, a client gallery, cart, accounts and order tracking — supported by ongoing brand awareness and engagement campaigns.",
+   "features": "Collections: Budget Basket, Exclusive Weaves, Masterworks\nCustom Creations section\nBridal Tales and Client Moments gallery\nCart, customer accounts and order tracking\nWhatsApp, Messenger, phone and email contact",
+   "results": "A live store at theaurabd.com, with the brand’s campaigns and website working together.",
+   "tags": "WordPress, WooCommerce, Meta Ads",
+   "live_url": "https://theaurabd.com",
+   "featured": true,
+   "cover": "aura-bangladesh.jpg"
+  },
+  {
+   "title": "Super Star Group",
+   "slug": "super-star-group",
+   "category": "Corporate Website & Digital Marketing",
+   "client": "Super Star Group",
+   "role": "Web Developer & Digital Marketing Vendor",
+   "summary": "Website and ongoing digital marketing for Super Star Group, a leading Bangladeshi manufacturer of electrical products and home appliances.",
+   "overview": "Super Star Group (SSG) makes electrical products, lighting, cables, fans, switches and home appliances for homes, businesses and industry. I developed the ssgbd.com website and, since 2023, have run the group’s digital marketing as a vendor.",
+   "challenge": "A large manufacturer with many product lines needs one consistent brand online, and campaigns that serve different goals — awareness, engagement and sales — at the same time.",
+   "solution": "Campaigns are aligned with business objectives and optimised through data analysis, audience targeting and creative testing, while brand consistency is maintained across every platform and material.\n\nThe ssgbd.com website and an ongoing programme of Awareness, GDN, Sales and Engagement campaigns.",
+   "features": "Corporate website at ssgbd.com\nAwareness and engagement campaigns\nGoogle Display Network (GDN) campaigns\nSales campaigns\nAudience targeting and creative testing",
+   "results": "An ongoing partnership since 2023.",
+   "tags": "Meta Ads, Google Ads, Google Analytics 4",
+   "live_url": "https://ssgbd.com",
+   "featured": true,
+   "cover": "super-star-group.jpg"
+  },
+  {
+   "title": "AI Meta Tag Injector",
+   "slug": "ai-meta-tag-injector",
+   "category": "Web App / AI",
+   "client": "Personal project",
+   "role": "Developer",
+   "summary": "A web app that generates relevant metadata for an image with AI and writes it into the image file.",
+   "overview": "Upload an image and the app generates relevant metadata for it with AI, then injects that metadata into the image itself — useful for image SEO and for organising image libraries. Built with Django.",
+   "challenge": "Images on websites and in libraries usually carry no useful metadata, and writing it by hand for every file is slow.",
+   "solution": "I built a Django app that sends the uploaded image to an AI model for descriptive metadata, then writes that metadata into the file.\n\nUpload an image, get it back with AI-generated metadata embedded.",
+   "features": "Image upload\nAI-generated metadata\nMetadata injected into the image file",
+   "results": "",
+   "tags": "Python, Django",
+   "live_url": "",
+   "featured": false,
+   "cover": "ai-meta-tag-injector.jpg"
+  },
+  {
+   "title": "Cups1",
+   "slug": "cups1",
+   "category": "B2B Website / Lead Generation",
+   "client": "Cups1",
+   "role": "Web Developer",
+   "summary": "Website for a custom-printed packaging partner serving food-service businesses in the US and Canada.",
+   "overview": "Cups1 sources custom-printed cups, bowls and takeaway packaging for cafés, restaurants, chains and distributors in the US and Canada. The site presents the products and service and captures leads through quote and sample-kit requests.",
+   "challenge": "",
+   "solution": "",
+   "features": "Product range: printed cups, dessert cups, food bowls, takeaway boxes\nDelivered-quote request form\nSample-kit ordering",
+   "results": "",
+   "tags": "",
+   "live_url": "https://cups1.com",
+   "featured": false,
+   "cover": "cups1.jpg"
+  },
+  {
+   "title": "notepad.farm",
+   "slug": "notepad-farm",
+   "category": "Web App / Farm Management",
+   "client": "notepad.farm",
+   "role": "Developer",
+   "summary": "Farm record-keeping app for animals, expenses, sales, stock, vaccinations and production reports.",
+   "overview": "notepad.farm helps farmers keep every record in one place: animals added singly or in batches with automatic tags, a dashboard per animal type, expenses and sales, feed and medicine stock with reorder levels, vaccination schedules, and production and profit reports — on a phone or a computer.",
+   "challenge": "",
+   "solution": "",
+   "features": "Animal records with automatic tags and batch entry\nDashboards per animal type\nExpenses and sales\nStock with reorder levels\nVaccination schedules\nProduction and profit reports",
+   "results": "",
+   "tags": "",
+   "live_url": "https://notepad.farm",
+   "featured": false,
+   "cover": "notepad-farm.jpg"
+  },
+  {
+   "title": "Business AI Chatbot",
+   "slug": "business-ai-chatbot",
+   "category": "AI / Chatbot (in development)",
+   "client": "Personal project",
+   "role": "Developer",
+   "summary": "An AI assistant for Facebook pages, websites and other channels that replies from the business’s own data.",
+   "overview": "Currently in development: an AI business assistant that can be connected to a Facebook page, a website and other channels, and replies to customers according to the information the business provides when the bot is created. Built with Django and React.",
+   "challenge": "",
+   "solution": "",
+   "features": "Works on Facebook pages and websites\nReplies from the business’s own data\nSet up when the bot is created",
+   "results": "",
+   "tags": "Python, Django, React",
+   "live_url": "",
+   "featured": false,
+   "cover": "business-ai-chatbot.jpg"
+  },
+  {
+   "title": "RedPharma BD",
+   "slug": "redpharma-bd",
+   "category": "E-commerce / Healthcare",
+   "client": "RedPharma BD",
+   "role": "",
+   "summary": "Online medicine store for RedPharma BD: order medicines and health products with fast home delivery.",
+   "overview": "RedPharma BD is an online pharmacy in Bangladesh. Customers order medicines and health products online and get them delivered to their door, with tracking in place to measure the store's marketing.",
+   "challenge": "",
+   "solution": "",
+   "features": "Online medicine ordering\nHealth and wellness products\nFast home delivery\nMarketing tracking with the Meta Pixel",
+   "results": "",
+   "tags": "",
+   "live_url": "https://redpharmabd.com",
+   "featured": false,
+   "cover": "redpharma-bd.jpg"
+  },
+  {
+   "title": "Fast Sheba",
+   "slug": "fast-sheba",
+   "category": "Marketplace / Pharmacy & Groceries",
+   "client": "Fast Sheba",
+   "role": "",
+   "summary": "A multi-vendor marketplace for medicines, groceries, food and daily essentials, delivered across Bangladesh.",
+   "overview": "Fast Sheba is a Bangladeshi online marketplace with a strong pharmacy focus. Customers search medicines by brand or generic name, upload prescriptions and order groceries and daily essentials from multiple stores, with fast delivery estimates.",
+   "challenge": "",
+   "solution": "",
+   "features": "Medicine search by brand and generic name\nPrescription upload\nMulti-vendor stores and seller sign-up\nPrices, discounts, stock and delivery estimates\nCart, shopping list and customer support pages",
+   "results": "",
+   "tags": "",
+   "live_url": "https://fastsheba.com.bd",
+   "featured": false,
+   "cover": "fast-sheba.jpg"
+  },
+  {
+   "title": "BoiGhar Rajshahi",
+   "slug": "boighar-rajshahi",
+   "category": "E-commerce / Online Bookstore",
+   "client": "BoiGhar Rajshahi",
+   "role": "",
+   "summary": "Online bookstore from Rajshahi shipping Bengali and English books across Bangladesh, with cash on delivery.",
+   "overview": "BoiGhar Rajshahi (বইঘর রাজশাহী) sells fiction, academic and exam-preparation books online and ships nationwide. The store has bestseller and new-arrival lists, author and publisher directories, discounts, cart, wishlist and order tracking.",
+   "challenge": "",
+   "solution": "",
+   "features": "Large catalogue of fiction, academic and exam-preparation books\nBestsellers, new arrivals and discount sections\nAuthor and publisher directories\nCart, wishlist and order history\nCash on delivery and nationwide shipping with order tracking",
+   "results": "",
+   "tags": "",
+   "live_url": "https://boigharbd.com",
+   "featured": false,
+   "cover": "boighar-rajshahi.jpg"
+  },
+  {
+   "title": "Wholesale Tile Supply",
+   "slug": "wholesale-tile-supply",
+   "category": "E-commerce / WooCommerce",
+   "client": "Wholesale Tile Supply",
+   "role": "",
+   "summary": "WooCommerce store for a family-owned Florida tile and tool company with showrooms in Sarasota and Jacksonville.",
+   "overview": "Wholesale Tile Supply imports and sells porcelain, ceramic, natural stone, vinyl and outdoor tile, plus installation tools, to homeowners and contractors. The site presents the full range, the showrooms, design consultations, job-site delivery and a rewards club.",
+   "challenge": "",
+   "solution": "",
+   "features": "Tile catalogue: porcelain, ceramic, wood-look, Mexican, stone, vinyl, pavers\nTools section\nDesign consultation and showroom information\nContractor support\nRewards club",
+   "results": "",
+   "tags": "WordPress, WooCommerce",
+   "live_url": "https://wholesaletilesupply.com",
+   "featured": false,
+   "cover": "wholesale-tile-supply.jpg"
+  },
+  {
+   "title": "Designers First Choice",
+   "slug": "designers-first-choice",
+   "category": "E-commerce / WooCommerce",
+   "client": "Designers First Choice",
+   "role": "",
+   "summary": "WooCommerce store for a Florida company selling premium tiles and hard surfaces to designers, builders and homeowners.",
+   "overview": "Designers First Choice sells premium tile and hard surfaces — ceramic, porcelain, natural stone, Mexican tile, mosaics and more — through signature collections, with sample requests, project guidance and a dealer partner portal.",
+   "challenge": "",
+   "solution": "",
+   "features": "Product categories from porcelain to pavers\nSignature collections\nBest-selling products on the home page\nSample requests and project guidance\nDealer applications and partner portal",
+   "results": "",
+   "tags": "WordPress, WooCommerce",
+   "live_url": "https://dfirstchoice.com",
+   "featured": false,
+   "cover": "designers-first-choice.jpg"
+  },
+  {
+   "title": "HiveLabs BD",
+   "slug": "hivelabs-bd",
+   "category": "Agency Website",
+   "client": "HiveLabs BD",
+   "role": "",
+   "summary": "Website for HiveLabs BD, a Bangladeshi software and web development company.",
+   "overview": "HiveLabs BD builds websites, SaaS platforms, custom software, e-commerce stores, automation and dashboards. The site presents its services, its delivery process from discovery to launch, and invites scoped project inquiries.",
+   "challenge": "",
+   "solution": "",
+   "features": "Service pages: websites and digital marketing, software, commerce and automation, integrations and dashboards\nDelivery process from discovery to support\nProject inquiry form",
+   "results": "",
+   "tags": "",
+   "live_url": "https://hivelabsbd.com",
+   "featured": false,
+   "cover": "hivelabs-bd.jpg"
+  }
+ ],
+ "skills": [
+  {
+   "name": "Vue",
+   "group": "Frontend"
+  },
+  {
+   "name": "Nuxt",
+   "group": "Frontend"
+  },
+  {
+   "name": "JavaScript",
+   "group": "Frontend"
+  },
+  {
+   "name": "Tailwind CSS",
+   "group": "Frontend"
+  },
+  {
+   "name": "HTML",
+   "group": "Frontend"
+  },
+  {
+   "name": "CSS",
+   "group": "Frontend"
+  },
+  {
+   "name": "PHP",
+   "group": "Backend"
+  },
+  {
+   "name": "REST API",
+   "group": "Backend"
+  },
+  {
+   "name": "WordPress",
+   "group": "WordPress & CMS"
+  },
+  {
+   "name": "WooCommerce",
+   "group": "WordPress & CMS"
+  },
+  {
+   "name": "Git",
+   "group": "Design & tools"
+  },
+  {
+   "name": "Python",
+   "group": "Backend"
+  },
+  {
+   "name": "Django",
+   "group": "Backend"
+  },
+  {
+   "name": "FastAPI",
+   "group": "Backend"
+  },
+  {
+   "name": "Express",
+   "group": "Backend"
+  },
+  {
+   "name": "React",
+   "group": "Frontend"
+  },
+  {
+   "name": "Next.js",
+   "group": "Frontend"
+  },
+  {
+   "name": "Elementor",
+   "group": "WordPress & CMS"
+  },
+  {
+   "name": "Divi",
+   "group": "WordPress & CMS"
+  },
+  {
+   "name": "Meta Ads",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Google Ads",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "TikTok Ads",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "LinkedIn Ads",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Google Analytics 4",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Google Tag Manager",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Meta Pixel & CAPI",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Looker Studio",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Search Console",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Ahrefs",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Semrush",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "Mailchimp",
+   "group": "Marketing & analytics"
+  },
+  {
+   "name": "n8n",
+   "group": "Design & tools"
+  },
+  {
+   "name": "Figma",
+   "group": "Design & tools"
+  },
+  {
+   "name": "Photoshop",
+   "group": "Design & tools"
+  },
+  {
+   "name": "Illustrator",
+   "group": "Design & tools"
+  },
+  {
+   "name": "Canva",
+   "group": "Design & tools"
+  }
+ ],
+ "experience": [
+  {
+   "title": "Digital Marketing Vendor",
+   "organization": "Caltex Astro Engineering Ltd. (Havoline)",
+   "period": "2025 — Present",
+   "description": "Run digital marketing for the Havoline brand: awareness and engagement campaigns aligned with business objectives, optimised through data analysis, audience targeting and creative testing, with brand consistency maintained across every digital platform and material."
+  },
+  {
+   "title": "Digital Marketing Vendor",
+   "organization": "Super Star Group",
+   "period": "2023 — Present",
+   "description": "Run digital marketing for Super Star Group, one of Bangladesh's leading manufacturers of electrical products, lighting, cables, fans and home appliances. Execute Awareness, GDN, Sales and Engagement campaigns aligned with business objectives, optimise performance through data analysis, audience targeting and creative testing, and keep the brand consistent across all digital platforms and materials."
+  },
+  {
+   "title": "Digital Marketing Specialist",
+   "organization": "Local brands — Aura Bangladesh, Happy Hauls, Dough & Cheez, Bengali Voj and others",
+   "period": "2021 — Present",
+   "description": "Plan and run brand awareness and engagement campaigns that improve online visibility and audience interaction for multiple local businesses, keeping brand messaging consistent and optimising content strategies across digital platforms to improve engagement performance."
+  }
+ ]
+}

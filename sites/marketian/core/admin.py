@@ -43,7 +43,7 @@ class ToolAdmin(admin.ModelAdmin):
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ["title", "category", "client", "featured", "is_published", "order"]
+    list_display = ["title", "category", "client", "role", "featured", "is_published", "order"]
     list_editable = ["featured", "is_published", "order"]
     list_filter = ["category", "featured", "is_published"]
     search_fields = ["title", "client", "summary", "tags"]

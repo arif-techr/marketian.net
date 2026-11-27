@@ -62,14 +62,18 @@
       {% for group, skills in skill_groups.items %}
         <div class="card reveal">
           <h3>{{ group }}</h3>
-          <ul class="skill-list">
-            {% for skill in skills %}
-              <li>
-                <div class="skill-row"><span>{{ skill.name }}</span><span class="muted">{{ skill.level }}%</span></div>
-                <div class="bar"><span style="--level: {{ skill.level }}%"></span></div>
-              </li>
-            {% endfor %}
-          </ul>
+          {% if skills.0.level %}
+            <ul class="skill-list">
+              {% for skill in skills %}
+                <li>
+                  <div class="skill-row"><span>{{ skill.name }}</span><span class="muted">{{ skill.level }}%</span></div>
+                  <div class="bar"><span style="--level: {{ skill.level }}%"></span></div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <ul class="tags tags-lg">{% for skill in skills %}<li>{{ skill.name }}</li>{% endfor %}</ul>
+          {% endif %}
         </div>
       {% endfor %}
     </div>

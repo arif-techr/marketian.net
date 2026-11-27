@@ -1,3 +1,5 @@
+import tempfile
+import shutil
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -7,7 +9,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import ContactMessage, Project, Tool
+from .models import ContactMessage, Experience, Project, Service, SiteProfile, Skill, Testimonial, Tool
 
 User = get_user_model()
 
@@ -208,3 +210,65 @@ class AdminSignInTests(TestCase):
         self.assertTrue(adapter.is_open_for_signup(None, login("owner@marketian.net")))
         self.assertFalse(adapter.is_open_for_signup(None, login("owner@marketian.net", verified=False)))
         self.assertFalse(adapter.is_open_for_signup(None, login("visitor@example.com")))
+
+
+class LoadContentTests(TestCase):
+    """load_content fills the site with the owner's real content (core/content/portfolio.json)."""
+
+    def setUp(self):
+        cache.clear()
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media, ignore_errors=True)
+        override = self.settings(MEDIA_ROOT=media)
+        override.enable()
+        self.addCleanup(override.disable)
+
+    def load(self, *args):
+        out = StringIO()
+        call_command("load_content", *args, stdout=out)
+        return out.getvalue()
+
+    def test_fills_an_empty_site(self):
+        self.load()
+        profile = SiteProfile.load()
+        self.assertEqual((profile.name, profile.location), ("A.I. Niloy", "Rajshahi, Bangladesh"))
+        self.assertEqual(Service.objects.count(), 7)
+        self.assertEqual(Project.objects.count(), 14)
+        self.assertEqual(profile.projects_completed, 14)
+        self.assertEqual(Experience.objects.count(), 3)
+        self.assertEqual(Skill.objects.count(), 36)
+        self.assertFalse(Tool.objects.exists())  # tools are never touched
+
+        project = Project.objects.get(slug="ainurl")
+        self.assertTrue(project.cover.name.endswith(".jpg") and project.cover.size > 1000)
+        response = self.client.get(project.get_absolute_url())
+        for text in ["Overview", "Key features", "Founder &amp; Full Stack Developer", "https://ainurl.pro"]:
+            self.assertContains(response, text)
+
+    def test_pages_show_the_real_content(self):
+        self.load()
+        home = self.client.get(reverse("core:home"))
+        self.assertContains(home, "A.I. Niloy")
+        self.assertNotContains(home, "240%")  # no made-up numbers
+        about = self.client.get(reverse("core:about"))
+        self.assertContains(about, "Super Star Group")
+        self.assertContains(about, "<li>Google Tag Manager</li>")  # skills as a list:
+        self.assertNotContains(about, 'class="bar"')               # nobody measured them in percent
+        self.assertContains(self.client.get(reverse("core:services")), "Search Engine Optimisation (SEO)")
+        self.assertEqual(self.client.get(reverse("core:portfolio")).status_code, 200)
+
+    def test_keeps_existing_content_unless_told_to_replace(self):
+        call_command("seed_demo", stdout=StringIO())
+        services, tools = Service.objects.count(), Tool.objects.count()
+        self.assertIn("Nothing to do", self.load())
+        self.assertEqual(Service.objects.count(), services)
+        self.assertEqual(SiteProfile.load().name, "Ariful Islam")
+
+        self.load("--replace")
+        self.assertEqual(SiteProfile.load().name, "A.I. Niloy")
+        self.assertEqual((Service.objects.count(), Project.objects.count()), (7, 14))
+        self.assertFalse(Testimonial.objects.exists())  # the demo quotes were never real
+        self.assertEqual(Tool.objects.count(), tools)
+
+        self.load("--replace")  # again: nothing doubles
+        self.assertEqual((Service.objects.count(), Project.objects.count(), Skill.objects.count()), (7, 14, 36))

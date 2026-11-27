@@ -128,9 +128,12 @@ class Project(models.Model):
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     category = models.CharField(max_length=80, help_text="e.g. SEO, Web Development, Paid Ads")
     client = models.CharField(max_length=120, blank=True)
+    role = models.CharField(max_length=120, blank=True, help_text="What you did, e.g. Web Developer & Digital Marketer")
     summary = models.CharField(max_length=255)
+    overview = models.TextField(blank=True, help_text="What the project is, in a paragraph.")
     challenge = models.TextField(blank=True)
     solution = models.TextField(blank=True)
+    features = models.TextField(blank=True, help_text="One feature per line.")
     results = models.TextField(blank=True, help_text="One result per line, e.g. '+240% organic traffic'.")
     cover = models.ImageField(upload_to="projects/", blank=True)
     accent = models.CharField(max_length=7, default="#6d5efc", help_text="Hex color used when there is no cover image.")
@@ -167,10 +170,14 @@ class Project(models.Model):
     def result_list(self):
         return [line.strip() for line in self.results.splitlines() if line.strip()]
 
+    @property
+    def feature_list(self):
+        return [line.strip() for line in self.features.splitlines() if line.strip()]
+
 
 class Skill(models.Model):
     name = models.CharField(max_length=80)
-    level = models.PositiveIntegerField(default=80, help_text="0–100")
+    level = models.PositiveIntegerField(default=80, help_text="0–100. 0 lists the skill without a percentage.")
     group = models.CharField(max_length=60, default="Marketing")
     order = models.PositiveIntegerField(default=0)
 
