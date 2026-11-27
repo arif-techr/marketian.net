@@ -238,6 +238,8 @@ bash scripts/local-up.sh                    # later: start again, or rebuild aft
 bash scripts/local-up.sh down               # stop (data stays in Docker volumes)
 ```
 
+In the Windows Command Prompt or PowerShell use `scripts\local-up.cmd` instead (same arguments): plain `bash` there is WSL, which can't run it.
+
 The script does everything the server setup does by hand, and only what is still missing:
 
 1. Creates every `.env` from its `.env.example` with new random secrets and local values (`*.localhost` hosts, `SECURE_SSL_REDIRECT=False`, `SECURE_COOKIES=False`, `ACCOUNTS_URL=http://accounts.localhost`, emails printed in the logs).
