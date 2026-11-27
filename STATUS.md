@@ -71,7 +71,7 @@ Before using the admin pages: your own email must be verified on accounts. Until
 ## Being built
 
 - **Marketian SMS** (`sites/sms`, not live): Next.js panel + a new Django API on PostgreSQL with Marketian
-  sign-in, replacing the Laravel reference. Done: S0 (source, 248-endpoint contract) and S1.1–S1.2
+  sign-in, replacing the Laravel reference. Done: S0 (source, 253-endpoint contract) and S1.1–S1.2
   (Django foundation, 45 tables). **Next: S1.3** sessions + Marketian sign-in, then S1.4 organisations and roles.
 - **Tracking** (`sites/tracking`, not live): dashboard back end W1–W10 done. Next: W11–W17 dashboard pages.
 

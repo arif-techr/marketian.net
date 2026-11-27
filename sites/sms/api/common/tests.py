@@ -101,8 +101,8 @@ class ContractTests(SimpleTestCase):
     Django answers it and its ported tests pass; this keeps the list honest."""
 
     def test_contract_is_complete(self):
-        self.assertEqual(len(CONTRACT), 248)
-        self.assertEqual(len({(e["method"], e["path"]) for e in CONTRACT}), 248)
+        self.assertEqual(len(CONTRACT), 253)
+        self.assertEqual(len({(e["method"], e["path"]) for e in CONTRACT}), 253)
 
     def test_done_endpoints_exist(self):
         from django.urls import Resolver404, resolve

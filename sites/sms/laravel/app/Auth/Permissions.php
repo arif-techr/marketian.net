@@ -72,6 +72,8 @@ final class Permissions
         'admin:access' => ['SUPPORT', 'ADMIN', 'SUPER_ADMIN'],
         'admin:customers:read' => ['SUPPORT', 'ADMIN', 'SUPER_ADMIN'],
         'admin:customers:manage' => ['ADMIN', 'SUPER_ADMIN'],
+        // Open a customer account with a password chosen by staff.
+        'admin:customers:create' => ['SUPER_ADMIN'],
         'admin:messages:read' => ['SUPPORT', 'ADMIN', 'SUPER_ADMIN'],
         'admin:sender_ids:review' => ['ADMIN', 'SUPER_ADMIN'],
         'admin:campaigns:review' => ['SUPPORT', 'ADMIN', 'SUPER_ADMIN'],
@@ -97,6 +99,8 @@ final class Permissions
         'admin:topups:approve' => ['SUPER_ADMIN'],
         // Sender ID catalog of the provider account and assignment to customers (docs/22 §5).
         'admin:sender_catalog:manage' => ['SUPER_ADMIN'],
+        // Import SMS delivery reports into a customer's message log; may charge their wallet (docs/24).
+        'admin:reports:import' => ['SUPER_ADMIN'],
         // Messages whose provider outcome is unconfirmed: resolving one may refund it.
         'admin:messages:resolve' => ['SUPER_ADMIN'],
     ];

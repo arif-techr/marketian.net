@@ -4,7 +4,7 @@ Every endpoint the Django API (`sites/sms/api`) must answer exactly as the Larav
 Generated on 2026-11-17 from Laravel's own route table (`php artisan route:list --json`). The machine-readable copy is [contract.json](contract.json); its `done` turns true as each endpoint passes its ported tests.
 Response bodies and error codes: [../../docs/11-laravel-api-reference.md](../../docs/11-laravel-api-reference.md). Every JSON response uses the `{success, data|error, meta.requestId}` envelope, except provider callbacks and file downloads.
 
-**248 endpoints:** 133 session, 84 staff, 20 public, 7 api_key, 4 signature.
+**253 endpoints:** 133 session, 89 staff, 20 public, 7 api_key, 4 signature.
 
 | Auth | Meaning |
 |---|---|
@@ -56,10 +56,11 @@ Flags: `idempotent` honours `Idempotency-Key`; `feature X` needs feature switch 
 | GET | `/v1/admin/campaigns` | staff | admin:campaigns:review | — | admin_write_per_user | AdminReviewController@campaigns |
 | POST | `/v1/admin/campaigns/{id}/review` | staff | admin:campaigns:review | — | admin_write_per_user | AdminReviewController@reviewCampaign |
 
-## admin/customers (9)
+## admin/customers (10)
 
 | Method | Path | Auth | Permission / scope | Flags | Rate limit | Laravel |
 |---|---|---|---|---|---|---|
+| POST | `/v1/admin/customers` | staff | admin:customers:create | — | admin_write_per_user | AdminCustomerController@store |
 | GET | `/v1/admin/customers` | staff | admin:customers:read | — | admin_write_per_user | AdminCustomerController@index |
 | GET | `/v1/admin/customers/{id}` | staff | admin:customers:read | — | admin_write_per_user | AdminCustomerController@show |
 | PUT | `/v1/admin/customers/{id}/controls` | staff | admin:customers:manage | — | admin_write_per_user | AdminCustomerController@updateControls |
@@ -144,6 +145,15 @@ Flags: `idempotent` honours `Idempotency-Key`; `feature X` needs feature switch 
 | GET | `/v1/admin/pricing/plans` | staff | admin:pricing:manage | — | admin_write_per_user | AdminSettingsController@plans |
 | POST | `/v1/admin/pricing/plans` | staff | admin:pricing:manage | — | admin_write_per_user | AdminSettingsController@storePlan |
 | PUT | `/v1/admin/pricing/plans/{id}` | staff | admin:pricing:manage | — | admin_write_per_user | AdminSettingsController@updatePlan |
+
+## admin/report-imports (4)
+
+| Method | Path | Auth | Permission / scope | Flags | Rate limit | Laravel |
+|---|---|---|---|---|---|---|
+| GET | `/v1/admin/report-imports` | staff | admin:reports:import | feature report_import | admin_write_per_user | AdminReportImportController@index |
+| POST | `/v1/admin/report-imports` | staff | admin:reports:import | feature report_import | admin_write_per_user | AdminReportImportController@store |
+| POST | `/v1/admin/report-imports/preview` | staff | admin:reports:import | feature report_import | admin_write_per_user | AdminReportImportController@preview |
+| GET | `/v1/admin/report-imports/template` | staff | admin:reports:import | feature report_import | admin_write_per_user | AdminReportImportController@template |
 
 ## admin/sender-catalog (5)
 

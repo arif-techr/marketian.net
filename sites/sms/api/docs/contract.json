@@ -285,6 +285,21 @@
   "done": false
  },
  {
+  "method": "POST",
+  "path": "/v1/admin/customers",
+  "auth": "staff",
+  "permissions": [
+   "admin:customers:create"
+  ],
+  "flags": [],
+  "ratelimit": [
+   "admin_write_per_user"
+  ],
+  "laravel": "AdminCustomerController@store",
+  "name": "v1.admin.customers.store",
+  "done": false
+ },
+ {
   "method": "GET",
   "path": "/v1/admin/dashboard",
   "auth": "staff",
@@ -746,6 +761,74 @@
   ],
   "laravel": "AdminSettingsController@updatePlan",
   "name": "v1.admin.plans.update",
+  "done": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/admin/report-imports",
+  "auth": "staff",
+  "permissions": [
+   "admin:reports:import"
+  ],
+  "flags": [
+   "feature report_import"
+  ],
+  "ratelimit": [
+   "admin_write_per_user"
+  ],
+  "laravel": "AdminReportImportController@index",
+  "name": "v1.admin.report-imports.index",
+  "done": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/admin/report-imports",
+  "auth": "staff",
+  "permissions": [
+   "admin:reports:import"
+  ],
+  "flags": [
+   "feature report_import"
+  ],
+  "ratelimit": [
+   "admin_write_per_user"
+  ],
+  "laravel": "AdminReportImportController@store",
+  "name": "v1.admin.report-imports.store",
+  "done": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/admin/report-imports/preview",
+  "auth": "staff",
+  "permissions": [
+   "admin:reports:import"
+  ],
+  "flags": [
+   "feature report_import"
+  ],
+  "ratelimit": [
+   "admin_write_per_user"
+  ],
+  "laravel": "AdminReportImportController@preview",
+  "name": "v1.admin.report-imports.preview",
+  "done": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/admin/report-imports/template",
+  "auth": "staff",
+  "permissions": [
+   "admin:reports:import"
+  ],
+  "flags": [
+   "feature report_import"
+  ],
+  "ratelimit": [
+   "admin_write_per_user"
+  ],
+  "laravel": "AdminReportImportController@template",
+  "name": "v1.admin.report-imports.template",
   "done": false
  },
  {

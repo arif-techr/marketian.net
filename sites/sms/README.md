@@ -18,7 +18,9 @@ sites/sms/
 │               Answers the same /api/v1 contract as laravel/, listed in api/docs/contract.md
 ├── laravel/    The original Laravel API: the reference for api/ (its tests are the acceptance
 │               tests). Removed once api/ passes them
-└── docs/       The original product, architecture, design system and API reference docs
+├── docs/       The original product, architecture, design system and API reference docs
+└── docker/     hivesms-lab's own one-server deploy (vps-deploy.sh, compose, Caddyfile): reference
+                only; our server runs SMS through the root compose and shared proxy instead
 ```
 
 ## Where it's going
@@ -33,3 +35,11 @@ sites/sms/
 
 The original docs in `docs/` describe the current Laravel/MariaDB version; the API reference
 (`docs/11-laravel-api-reference.md`) is the contract the Django API must keep.
+
+## Syncing from hivesms-lab
+
+The source comes from the `mz-sms-vps` branch of github.com/ftayebee/hivesms-lab (last synced
+2026-11-27, commit e566f96). Repo root (Next.js) → `web/`, `backend/` → `laravel/`, `docs/` → `docs/`,
+`docker/` + `docker-compose.yml` + `.env.docker.example` → `docker/`. Its editor/agent folders
+(`.agents`, `.claude`, `.windsurf`, `.github`) are left out. After a sync, add any new Laravel routes to
+`api/docs/contract.json` and `contract.md`.
