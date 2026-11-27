@@ -1,4 +1,5 @@
-# Everything on your own computer, including the sites that aren't live yet (Tracking, SMS).
+# Everything on your own computer, including the sites that aren't live yet (Tracking, SMS,
+# Analytics and Admin).
 # Use scripts/local-up.sh: it creates the .env files, the databases and the sign-in
 # registrations, then starts this file. Never used on the server.
 #
@@ -11,3 +12,4 @@ include:
   - docker-compose.yml
   - sites/tracking/docker-compose.yml
   - sites/sms/docker-compose.yml
+  - sites/analytics/docker-compose.yml  # admin.localhost + analytics.localhost

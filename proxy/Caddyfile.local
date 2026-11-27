@@ -48,3 +48,14 @@ http://sms.localhost {
 	encode zstd gzip
 	reverse_proxy sms-web:3000
 }
+
+# Marketian Admin (the back office) and Marketian Analytics (the client reports): one container
+# (sites/analytics) answers both names and picks the pages by host.
+http://admin.localhost, http://analytics.localhost {
+	encode zstd gzip
+	# CSV uploads.
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy analytics:8000
+}

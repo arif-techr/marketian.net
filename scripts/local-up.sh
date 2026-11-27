@@ -80,6 +80,16 @@ if new_env sites/tracking/web; then
   set_kv sites/tracking/web/.env TRACKING_ENC_KEYS "k1:$(openssl rand -base64 32)"
   set_kv sites/tracking/web/.env DOMAIN_VERIFY_MODE trust
 fi
+if new_env sites/analytics; then
+  # One container, two addresses: the back office (admin.) and the client site (analytics.).
+  env=sites/analytics/.env
+  product_env sites/analytics analytics
+  set_kv $env ALLOWED_HOSTS admin.localhost,analytics.localhost
+  set_kv $env CSRF_TRUSTED_ORIGINS http://admin.localhost,http://analytics.localhost
+  set_kv $env ADMIN_HOSTS admin.localhost
+  set_kv $env PORTAL_HOSTS analytics.localhost
+  set_kv $env ANALYTICS_ENC_KEY "$(openssl rand -base64 32 | tr '+/' '-_')"
+fi
 if new_env sites/wa; then
   env=sites/wa/.env
   set_kv $env DJANGO_SECRET_KEY "$(secret)"
@@ -109,13 +119,13 @@ fi
 [ -n "$(get_kv sites/sms/.env ACCOUNTS_INTERNAL_URL)" ] || set_kv sites/sms/.env ACCOUNTS_INTERNAL_URL http://proxy
 
 if [ -n "$admin_email" ]; then
-  for env in sites/marketian/.env sites/metadata/.env sites/links/.env sites/tracking/web/.env; do
+  for env in sites/marketian/.env sites/metadata/.env sites/links/.env sites/tracking/web/.env sites/analytics/.env; do
     set_kv "$env" ADMIN_EMAILS "$admin_email"
   done
 fi
 
 echo "==> Databases on the shared PostgreSQL"
-for pair in accounts:sites/accounts metadata:sites/metadata links:sites/links tracking:sites/tracking/web; do
+for pair in accounts:sites/accounts metadata:sites/metadata links:sites/links tracking:sites/tracking/web analytics:sites/analytics; do
   name="${pair%%:*}" env="${pair#*:}/.env"
   [ "$(get_kv "$env" POSTGRES_PASSWORD)" = "change-me" ] || continue
   password=$(bash scripts/create-db.sh "$name" | grep '^POSTGRES_PASSWORD=' | cut -d= -f2-)
@@ -130,7 +140,8 @@ for attempt in $(seq 1 30); do
   docker compose exec -T accounts python manage.py check >/dev/null 2>&1 && break
   sleep 2
 done
-for pair in marketian:sites/marketian metadata:sites/metadata links:sites/links wa:sites/wa tracking:sites/tracking/web sms:sites/sms; do
+# "admin" is the back office of sites/analytics: staff sign in at http://admin.localhost.
+for pair in marketian:sites/marketian metadata:sites/metadata links:sites/links wa:sites/wa tracking:sites/tracking/web sms:sites/sms admin:sites/analytics; do
   name="${pair%%:*}" env="${pair#*:}/.env"
   [ -z "$(get_kv "$env" MARKETIAN_CLIENT_ID)" ] || continue
   out=$(docker compose exec -T accounts python manage.py register_product "$name" "http://$name.localhost" 2>/dev/null \
@@ -156,7 +167,8 @@ Open in your browser:
   http://marketian.localhost   portfolio          http://links.localhost      short links
   http://accounts.localhost    Marketian account  http://wa.localhost         WhatsApp broadcaster
   http://metadata.localhost    Metadata           http://tracking.localhost   Tracking
-  http://sms.localhost         Marketian SMS
+  http://sms.localhost         Marketian SMS      http://admin.localhost      Marketian Admin (back office)
+  http://analytics.localhost   Marketian Analytics (client reports)
 
 WA admin password:  grep ADMIN_PASSWORD sites/wa/.env
 Stop everything:    bash scripts/local-up.sh down

@@ -48,6 +48,17 @@ wa.marketian.net {
 # 	reverse_proxy sms-web:3000
 # }
 
+# Marketian Admin and Marketian Analytics (sites/analytics, one container for both names):
+# uncomment when it goes live (see Project Planning/10-analytics-build-queue.md).
+# admin.marketian.net, analytics.marketian.net {
+# 	encode zstd gzip
+# 	# CSV uploads.
+# 	request_body {
+# 		max_size 20MB
+# 	}
+# 	reverse_proxy analytics:8000
+# }
+
 # --- Next sites ---------------------------------------------------------------
 # Copy sites/_template to sites/<name>, then uncomment and adjust a block:
 #

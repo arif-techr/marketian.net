@@ -1,0 +1,11 @@
+{% extends "panel_base.html" %}
+{# A page without the sidebar: one card in the middle of the screen (login, "no access"). #}
+{% block body %}
+  <main class="plain">
+    <div class="plain-card">
+      <div class="logo">{% include "_logo.html" %}</div>
+      {% block content %}{% endblock %}
+    </div>
+    <p class="plain-foot">{% block foot %}{% endblock %}</p>
+  </main>
+{% endblock %}

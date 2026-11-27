@@ -1,0 +1,10 @@
+{% extends "panel_plain.html" %}
+{# Signed in with a Marketian account that isn't on the ADMIN_EMAILS list (dashboard/admin_signin.py). #}
+{% block title %}No access{% endblock %}
+{% block content %}
+  <h1>No access</h1>
+  <p class="notice error">{{ user.email|default:user.get_username }} has no access to Marketian Admin.</p>
+  <p class="muted">Only the Marketian team can open these pages. If you are on the team, ask the owner to add
+    your Marketian account's email, then sign in again.</p>
+  <a class="btn btn-primary btn-block" href="{% url 'signout' %}" hx-boost="false">Sign out</a>
+{% endblock %}

@@ -63,7 +63,7 @@ sites/analytics/
 
 ## Tasks
 
-### ⬜ Task 1: Site skeleton, two hosts, runs in local Docker
+### ✅ Task 1: Site skeleton, two hosts, runs in local Docker
 
 **Produces:** settings `ADMIN_HOSTS`, `PORTAL_HOSTS` (env lists; defaults `admin.marketian.net`,
 `analytics.marketian.net`); `product.hosts.HostUrlconfMiddleware` (sets `request.urlconf` to
