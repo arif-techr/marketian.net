@@ -49,7 +49,7 @@ class RegisterProductTests(TestCase):
             register("metadata", "metadata.marketian.net")
 
 
-@override_settings(PRODUCTS_DOMAIN="marketian.net", SESSION_COOKIE_SECURE=True)
+@override_settings(PRODUCTS_DOMAIN="marketian.net", SESSION_COOKIE_SECURE=True, ALLOWED_HOSTS=["accounts.marketian.net"])
 class SafeRedirectTests(TestCase):
     """Sign-in and sign-out may send people back to a product, and nowhere else."""
 

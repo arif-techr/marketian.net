@@ -72,8 +72,10 @@ def provider(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _defaults(settings):
-    """Tests don't follow the local .env; tests that need sign-up turn it on themselves."""
+    """Tests don't follow the local .env; tests that need sign-up or the Marketian account turn
+    them on themselves."""
     settings.ALLOW_SIGNUP = False
+    settings.MARKETIAN_SSO = False
 
 
 @pytest.fixture

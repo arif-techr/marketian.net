@@ -102,6 +102,7 @@ if new_env sites/sms; then
   done
   set_kv $env APP_KEY "base64:$(openssl rand -base64 32)"
   set_kv $env ALLOWED_HOSTS sms.localhost,sms-api
+  set_kv $env CSRF_TRUSTED_ORIGINS http://sms.localhost
   set_kv $env ACCOUNTS_URL http://accounts.localhost
 fi
 

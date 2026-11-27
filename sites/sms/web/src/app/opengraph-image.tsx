@@ -11,7 +11,7 @@ export default function OgImage() {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#0E1A36", color: "#E7ECF6", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ width: 56, height: 56, borderRadius: 14, background: "#1E3FA8", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 24, fontWeight: 800, letterSpacing: -1 }}>
-            MZ
+            M
           </div>
           <div style={{ fontSize: 34, fontWeight: 700 }}>{siteConfig.name}</div>
         </div>

@@ -31,7 +31,7 @@ sites/sms/
 | Backend | Laravel 12, PHP 8.3 | Django + DRF, Celery |
 | Database | MariaDB | PostgreSQL in its own container (`sms-db`) |
 | Sign-in | Own email/password, Google | Marketian account (OpenID Connect) |
-| Name | SMSFlow BD | Marketian SMS |
+| Name | SMSFlow BD / MZ SMS | Marketian SMS (done in the panel and Laravel config) |
 | Served by | its own Caddy | the shared proxy: `sms.marketian.net → sms-web:3000` |
 
 The original docs in `docs/` describe the current Laravel/MariaDB version; the API reference
@@ -57,3 +57,8 @@ The source comes from the `mz-sms-vps` branch of github.com/ftayebee/hivesms-lab
 `docker/` + `docker-compose.yml` + `.env.docker.example` → `docker/`. Its editor/agent folders
 (`.agents`, `.claude`, `.windsurf`, `.github`) are left out. After a sync, add any new Laravel routes to
 `api/docs/contract.json` and `contract.md`.
+
+A sync brings back the upstream name. Put ours back afterwards: replace "MZ SMS" with "Marketian SMS"
+in `web/src` and `laravel/config/smsflow.php`, and the "MZ" monogram with "M" in
+`web/src/components/shared/logo.tsx`, `web/src/app/icon.svg` and `web/src/app/opengraph-image.tsx`.
+The `X-SMSFlow-*` header names stay: customers' servers and the API depend on them.

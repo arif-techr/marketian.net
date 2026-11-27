@@ -1,4 +1,4 @@
-# Where we left off (17 Nov 2026)
+# Where we left off (27 Nov 2026)
 
 Full status, open issues and history: [Project Planning/02-status.md](Project%20Planning/02-status.md).
 Plans: Tracking [05–07](Project%20Planning/07-tracking-build-queue.md), Marketian SMS [08](Project%20Planning/08-sms-plan.md).
@@ -29,6 +29,17 @@ cd marketian.net
 | Whole server locally | Docker Desktop, then `bash scripts/local-up.sh you@example.com` (creates every `.env`, the databases and the sign-in registrations, starts all 7 sites). Open `http://<site>.localhost`. See README "Run everything on your computer" |
 
 `.env` files are never in git: each PC (and the server) keeps its own.
+
+## Everything in Docker on a PC (27 Nov)
+
+`scripts\local-up.cmd you@example.com` (Command Prompt) or `bash scripts/local-up.sh you@example.com`
+(Git Bash) starts all 7 sites at `http://<site>.localhost`, Tracking and SMS included. SMS runs on the
+Laravel API + MariaDB for now; the Django API starts with `--profile sms-django`.
+**Not yet seen running end to end:** on the main PC the build stopped because drive C: was full
+(Docker's 15 GB disk file is there). Free space or move it (Docker Desktop → Settings → Resources →
+Disk image location), restart Docker Desktop, run the command again.
+
+`sites/sms` was synced with hivesms-lab `mz-sms-vps` and renamed to **Marketian SMS** in the panel.
 
 ## Before the next deploy (admin pages now use the Marketian account)
 

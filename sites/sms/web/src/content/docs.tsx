@@ -76,7 +76,7 @@ export const docPages: DocPage[] = [
   {
     slug: "",
     title: "Introduction",
-    description: "Overview of the MZ SMS API: what you can do, base URL, conventions and environments.",
+    description: "Overview of the Marketian SMS API: what you can do, base URL, conventions and environments.",
     group: "Getting started",
     toc: [
       { id: "what", title: "What you can build" },
@@ -620,7 +620,7 @@ export const docPages: DocPage[] = [
   {
     slug: "changelog",
     title: "Changelog",
-    description: "Changes to the MZ SMS API.",
+    description: "Changes to the Marketian SMS API.",
     group: "Reference",
     toc: [{ id: "v1", title: "v1.0.0" }],
     Content: () => (

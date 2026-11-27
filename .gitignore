@@ -40,3 +40,9 @@ Thumbs.db
 /*.zip
 # A second clone of this repo that was made inside it by mistake
 /marketian.net/
+
+# --- Code map and per-PC Claude settings ---------------------------------------------
+# Rebuilt with `graphify update .`; the hooks in settings.json hold this PC's own paths
+# (recreate them with `graphify claude install`).
+graphify-out/
+/.claude/settings.json

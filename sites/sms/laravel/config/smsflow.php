@@ -167,8 +167,8 @@ return [
     ],
 
     'site' => [
-        'name' => env('APP_NAME', 'MZ SMS'),
-        'legal_name' => env('SITE_LEGAL_NAME', 'MZ SMS (operating company name - configure)'),
+        'name' => env('APP_NAME', 'Marketian SMS'),
+        'legal_name' => env('SITE_LEGAL_NAME', 'Marketian SMS (operating company name - configure)'),
         'address' => env('SITE_ADDRESS', 'Company address, Dhaka, Bangladesh (configure)'),
         'support_email' => env('SITE_SUPPORT_EMAIL', 'support@example.com'),
         'sales_email' => env('SITE_SALES_EMAIL', 'sales@example.com'),
