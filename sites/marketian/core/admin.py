@@ -37,8 +37,8 @@ class ServiceAdmin(admin.ModelAdmin):
 
 @admin.register(Tool)
 class ToolAdmin(admin.ModelAdmin):
-    list_display = ["name", "status", "url", "order", "is_active"]
-    list_editable = ["status", "order", "is_active"]
+    list_display = ["name", "status", "url", "order", "is_active", "show_on_home"]
+    list_editable = ["status", "order", "is_active", "show_on_home"]
 
 
 @admin.register(Project)

@@ -44,6 +44,10 @@ account. Not yet clicked through by hand: signing up and signing in to each prod
 Marketian account"; both reach the same SMS account (matched on the verified email). Works in local
 Docker. Details: `sites/sms/README.md`, "Sign-in".
 
+**Portfolio home (27 Nov, not deployed):** shows the tools except WhatsApp, and Marketian SMS is added as
+"Coming soon". Which tools appear there: admin → Tools → "Show on home". Deploying the portfolio also
+brings the admin sign-in change, so do the steps below first.
+
 ## Before the next deploy (admin pages now use the Marketian account)
 
 The admin pages (`/admin/`) of the portfolio, metadata and links no longer have a password form. Do this on

@@ -17,7 +17,7 @@ def home(request):
         "services": Service.objects.filter(is_active=True)[:6],
         "projects": featured,
         "testimonials": Testimonial.objects.filter(is_active=True)[:6],
-        "tools": Tool.objects.filter(is_active=True)[:3],
+        "tools": Tool.objects.filter(is_active=True, show_on_home=True),
     })
 
 

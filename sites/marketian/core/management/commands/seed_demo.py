@@ -107,6 +107,18 @@ TOOLS = [
         "Link-in-bio page with themes, socials, videos and email sign-ups",
     ),
     (
+        "Marketian SMS", "message", Tool.SOON, "https://sms.marketian.net",
+        "Bulk SMS for Bangladesh: campaigns, OTP and an SMS API, billed in BDT.",
+        "Send campaigns and one-time codes to Bangladeshi numbers from a dashboard or your own "
+        "software, with a Bangla-aware composer that shows the cost before you send.",
+        "Campaigns to contact groups, with a personal message for every recipient\n"
+        "Bangla and English composer with live segment and cost preview\n"
+        "Approved sender IDs (masking and non-masking)\n"
+        "Delivery reports for every message\n"
+        "Prepaid wallet in BDT with VAT invoices\n"
+        "REST API with scoped keys and signed webhooks",
+    ),
+    (
         "WA Broadcaster", "whatsapp", Tool.INVITE, "https://wa.marketian.net",
         "Send one WhatsApp message to many customers, safely paced and tracked.",
         "Link your WhatsApp numbers by QR code, pick your contacts and send personalised messages "
@@ -170,7 +182,8 @@ class Command(BaseCommand):
         if not Tool.objects.exists():
             for i, (name, icon, status, url, tagline, desc, features) in enumerate(TOOLS):
                 Tool.objects.create(name=name, icon=icon, status=status, url=url, tagline=tagline,
-                                    description=desc, features=features, order=i)
+                                    description=desc, features=features, order=i,
+                                    show_on_home=icon != "whatsapp")  # WhatsApp: tools page only
 
         if not Project.objects.exists():
             for i, (title, cat, client, accent, featured, summary, challenge, solution, results, tags, done) in enumerate(PROJECTS):

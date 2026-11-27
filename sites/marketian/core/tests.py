@@ -105,6 +105,36 @@ class SiteTests(TestCase):
         self.assertContains(response, "Invite only")
         self.assertNotContains(response, "Hidden tool")
 
+    def test_home_shows_the_tools_except_whatsapp(self):
+        response = self.client.get(reverse("core:home"))
+        for name in ["Links", "Marketian SMS", "Metadata"]:
+            self.assertContains(response, f'class="tool-name">{name}<')
+        self.assertNotContains(response, "WA Broadcaster")
+        # WhatsApp stays on the Marketing tools page.
+        self.assertContains(self.client.get(reverse("core:tools")), "WA Broadcaster")
+
+    def test_a_tool_can_be_taken_off_the_home_page(self):
+        Tool.objects.filter(name="Links").update(show_on_home=False)
+        self.assertNotContains(self.client.get(reverse("core:home")), 'class="tool-name">Links<')
+        self.assertContains(self.client.get(reverse("core:tools")), 'class="tool-name">Links<')
+
+    def test_existing_sites_get_sms_and_whatsapp_leaves_the_home_page(self):
+        # What migration 0004 does to a site that already had its tools (the live one).
+        from importlib import import_module
+
+        from django.apps import apps
+
+        Tool.objects.filter(name="Marketian SMS").delete()
+        Tool.objects.update(show_on_home=True)
+        migration = import_module("core.migrations.0004_tool_show_on_home_sms")
+        migration.add_sms_and_hide_whatsapp(apps, None)
+        migration.add_sms_and_hide_whatsapp(apps, None)  # running twice adds nothing more
+
+        sms = Tool.objects.get(url="https://sms.marketian.net")
+        self.assertEqual((sms.name, sms.icon, sms.status, sms.show_on_home), ("Marketian SMS", "message", Tool.SOON, True))
+        self.assertFalse(Tool.objects.get(icon="whatsapp").show_on_home)
+        self.assertEqual(Tool.objects.count(), 4)
+
     def test_coming_soon_tool_has_no_open_button(self):
         response = self.client.get(reverse("core:tools"))
         self.assertNotContains(response, 'href="https://metadata.marketian.net"')

@@ -94,7 +94,7 @@ class Tool(models.Model):
 
     LIVE, INVITE, BETA, SOON = "live", "invite", "beta", "soon"
     STATUSES = [(LIVE, "Live"), (INVITE, "Invite only"), (BETA, "Beta"), (SOON, "Coming soon")]
-    ICONS = Service.ICONS + [("whatsapp", "WhatsApp")]
+    ICONS = Service.ICONS + [("whatsapp", "WhatsApp"), ("message", "Message / SMS")]
 
     name = models.CharField(max_length=80)
     icon = models.CharField(max_length=20, choices=ICONS, default="chart")
@@ -106,6 +106,7 @@ class Tool(models.Model):
                               help_text="Coming soon: no Open button, visitors can ask to be told when it's ready.")
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True, help_text="Show it on the site.")
+    show_on_home = models.BooleanField(default=True, help_text="Also show it on the home page.")
 
     class Meta:
         ordering = ["order", "name"]
