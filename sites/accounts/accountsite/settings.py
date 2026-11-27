@@ -223,7 +223,7 @@ if EMAIL_HOST:
     EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Marketian <no-reply@marketian.net>")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Marketian <support@marketian.net>")
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Marketian] "
 
 # --- Production security ----------------------------------------------------

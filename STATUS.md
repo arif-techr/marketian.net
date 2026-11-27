@@ -116,8 +116,11 @@ Before using the admin pages: your own email must be verified on accounts. Until
 
 ## Open (needs you)
 
-- Mailbox password for `no-reply@marketian.net` (Namecheap) in `sites/marketian/.env` and `sites/accounts/.env`
-  on the server, and `EMAIL_HOST=mail.marketian.net` in accounts: email doesn't send until then.
+- **Email:** every tool sends from `support@marketian.net` (Namecheap mailbox, server `mail.marketian.net`).
+  Not sending yet: run `bash scripts/setup-mail.sh you@gmail.com` on the server (and on a PC:
+  `scripts\setup-mail.cmd you@gmail.com`). It asks for the mailbox password, checks it, writes the settings
+  for the portfolio, accounts and SMS, and sends a test email from each. Afterwards set
+  `EMAIL_VERIFICATION=mandatory` in `sites/accounts/.env`.
 - Link a WhatsApp number at wa.marketian.net (admin password: `grep ADMIN_PASSWORD /opt/sites/sites/wa/.env`).
 - Portfolio on the live site: run `load_content --replace` after the deploy (above), then add your photo and
   CV in https://marketian.net/admin/ → Site profile (ainiloy.com has no portrait to copy).

@@ -166,8 +166,8 @@ else:
 
 # Absolute address used for links and images inside emails.
 SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000" if DEBUG else "https://marketian.net")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Marketian <no-reply@marketian.net>")
-CONTACT_RECIPIENTS = env_list("CONTACT_RECIPIENTS", "hello@marketian.net")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Marketian <support@marketian.net>")
+CONTACT_RECIPIENTS = env_list("CONTACT_RECIPIENTS", "support@marketian.net")
 
 # Redirect marketain.net (and www.*) to this host. Empty disables redirecting.
 CANONICAL_HOST = os.getenv("CANONICAL_HOST", "" if DEBUG else "marketian.net")
