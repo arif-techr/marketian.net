@@ -202,9 +202,9 @@ organised. Follow `sites/links` for structure (see the `marketian-new-product` s
 
 ## Open questions for the owner
 
-0. **(Needed for piece 1)** Cost shown to clients: the raw ad spend from the platform, or with a
-   markup / management fee? And in which currency, if the ad account bills in USD and the client
-   expects BDT?
+0. **Answered (27 Nov):** cost and every other number are shown exactly as they arrive from the
+   platform: no markup, no fee added, no currency conversion. The currency is the ad account's own
+   and is shown next to the amount. `MetricRow` stores the currency code with each row.
 1. What counts as "work done" for piece 3 and for invoice lines: campaign spend from the data, tasks
    logged by hand, hours, or a fixed monthly fee per service?
 2. Invoice details for piece 2: currency (BDT only?), VAT/tax, the invoice number format.
