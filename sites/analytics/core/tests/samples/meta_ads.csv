@@ -1,0 +1,4 @@
+Reporting starts,Reporting ends,Campaign name,Campaign ID,Ad set name,Ad set ID,Ad name,Ad ID,Impressions,Link clicks,Clicks (all),Amount spent (BDT),Results,Website URL,Frequency
+2026-11-19,2026-11-19,SSG Reels,120001,Dhaka 18-35,130001,Reel fan 15s,140001,5000,120,180,1500.75,12,https://superstar.example/fans,1.20
+2026-11-20,2026-11-20,SSG Reels,120001,Dhaka 18-35,130001,Reel fan 15s,140001,4000,100,150,1200,10,https://superstar.example/fans,1.10
+2026-11-20,2026-11-20,SSG Reels,120001,Dhaka 18-35,130001,ছবি বিজ্ঞাপন,140002,1000,,20,300.25,,https://superstar.example/fans,1.05

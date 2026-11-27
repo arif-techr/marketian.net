@@ -127,7 +127,7 @@ Tests (`core/tests/test_tables.py`): totals; ctr/cpc and division by zero; a col
 reads `PlacementRow` only; date filtering inclusive; rows of other services excluded; mixed currencies →
 `currency=None` and cost totals omitted; bad `?from=` falls back to the default range.
 
-### ⬜ Task 4: CSV import
+### ✅ Task 4: CSV import
 
 **Produces (`core/importers/csv_import.py`):** `parse(file, platform) -> Parsed(rows: list[dict], errors: list[str], day_from, day_to)`
 and `save(source, parsed, replace=False) -> int`. Recognises Google Ads report headers (`Day`, `Campaign`,
