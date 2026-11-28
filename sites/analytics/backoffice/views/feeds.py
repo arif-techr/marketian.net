@@ -10,12 +10,13 @@ The Google Ads feed.
 import io
 import json
 import time
+import zipfile
 
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
 from django.core.exceptions import RequestDataTooBig
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -166,3 +167,20 @@ def csv_ingest(request):
         200, rows=stored, left_out=len(parsed.errors), errors=parsed.errors[:10],
         day_from=parsed.day_from.isoformat(), day_to=parsed.day_to.isoformat(),
     )
+
+
+# The files of the Chrome extension, as they are zipped for download (test.js stays out).
+EXTENSION_DIR = settings.BASE_DIR / "extension"
+EXTENSION_FILES = ("manifest.json", "popup.html", "popup.js", "lib.js", "reader.js", "README.md")
+
+
+@staff_required
+def extension_download(request):
+    """The Marketian Ads Sender extension as a zip file, to unpack and load in Chrome."""
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in EXTENSION_FILES:
+            archive.write(EXTENSION_DIR / name, f"marketian-ads-sender/{name}")
+    response = HttpResponse(packed.getvalue(), content_type="application/zip")
+    response["Content-Disposition"] = 'attachment; filename="marketian-ads-sender.zip"'
+    return response

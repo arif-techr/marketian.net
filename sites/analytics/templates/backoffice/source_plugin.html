@@ -11,6 +11,17 @@
     <div class="actions"><a class="btn" href="{% url 'source_edit' source.pk %}">Edit data source</a></div>
   </div>
 
+  <section class="card narrow">
+    <h2>Get the extension</h2>
+    <p>Needed once for each Chrome you use it in.</p>
+    <ol class="steps">
+      <li><a class="btn btn-primary" href="{% url 'extension_download' %}" hx-boost="false" download>Download Marketian Ads Sender (.zip)</a></li>
+      <li>Unpack the zip file. You get a folder named <strong>marketian-ads-sender</strong>; keep it somewhere it can stay.</li>
+      <li>In Chrome open <code>chrome://extensions</code> and switch on <strong>Developer mode</strong> (top right).</li>
+      <li>Click <strong>Load unpacked</strong> and choose that folder.</li>
+    </ol>
+  </section>
+
   {% if new_key %}
     <section class="card narrow">
       <h2>The key of this ad account</h2>

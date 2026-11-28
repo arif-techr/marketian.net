@@ -270,6 +270,22 @@ class PluginPageTests(Screens):
         self.assertNotContains(self.get("source_feed", source_id=source.pk), key)
         self.assertContains(self.get("sources"), "Plugin key")
 
+    def test_the_extension_can_be_downloaded_from_the_plugin_page(self):
+        import io
+        import json
+        import zipfile
+
+        source = factories.source(method=DataSource.PLUGIN)
+        self.assertContains(self.get("source_feed", source_id=source.pk), url("extension_download"))
+        response = self.get("extension_download")
+        self.assertEqual(response["Content-Type"], "application/zip")
+        self.assertIn("marketian-ads-sender.zip", response["Content-Disposition"])
+        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+            names = sorted(archive.namelist())
+            manifest = json.loads(archive.read("marketian-ads-sender/manifest.json"))
+        self.assertEqual(names, sorted(f"marketian-ads-sender/{name}" for name in ("manifest.json", "popup.html", "popup.js", "lib.js", "reader.js", "README.md")))
+        self.assertEqual(manifest["manifest_version"], 3)
+
     def test_meta_may_use_the_plugin_too(self):
         self.post("source_add", {"platform": "meta", "label": "SSG Meta", "account_id": "act_1", "method": "plugin", "currency": "BDT"})
         self.assertEqual(DataSource.objects.get().method, "plugin")
