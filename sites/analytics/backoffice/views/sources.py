@@ -59,7 +59,8 @@ def source_edit(request, source_id=None):
     if request.method == "POST" and form.is_valid():
         saved = form.save()
         messages.success(request, f"{saved.label} was saved." if found else f"{saved.label} was added.")
-        if saved.platform == DataSource.GOOGLE and saved.method == DataSource.SCRIPT and not saved.token_hash:
+        script = saved.platform == DataSource.GOOGLE and saved.method == DataSource.SCRIPT
+        if (script or saved.method == DataSource.PLUGIN) and not saved.token_hash:
             return redirect("source_feed", source_id=saved.pk)  # next step: the key and the script
         return redirect("sources")
     return render(request, "backoffice/source_form.html", {"form": form, "source": found})

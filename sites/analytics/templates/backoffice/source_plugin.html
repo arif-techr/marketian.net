@@ -1,0 +1,58 @@
+{% extends "backoffice/base.html" %}
+{# A "Browser plugin" data source: its key, and how to put it into the Marketian Ads Sender extension. #}
+{% block title %}Browser plugin · {{ source.label }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'sources' %}">Data sources</a></p>
+      <h1>Browser plugin: {{ source.label }}</h1>
+      <p class="sub">The Marketian Ads Sender extension in your Chrome sends this ad account's numbers here.</p>
+    </div>
+    <div class="actions"><a class="btn" href="{% url 'source_edit' source.pk %}">Edit data source</a></div>
+  </div>
+
+  {% if new_key %}
+    <section class="card narrow">
+      <h2>The key of this ad account</h2>
+      <p class="notice warn">Shown only now. Copy it into the extension before you leave this page. Anyone who has it can send
+        numbers into this data source, so don't share it.</p>
+      <label class="field"><span>Address</span><input type="text" readonly value="{{ csv_address }}" onclick="this.select()"></label>
+      <label class="field"><span>Ad account ID</span><input type="text" readonly value="{{ source.account_id }}" onclick="this.select()"></label>
+      <label class="field"><span>Key</span><input type="text" readonly value="{{ new_key }}" onclick="this.select()"></label>
+    </section>
+    <section class="card narrow">
+      <h2>Put it into the extension</h2>
+      <ol class="steps">
+        <li>Click the Marketian Ads Sender icon in Chrome, then <strong>Settings</strong>.</li>
+        <li>Add an account: paste the address, the ad account ID and the key from above. Choose {{ source.get_platform_display }}.</li>
+        <li>Save. From then on the extension can send this account's reports.</li>
+      </ol>
+    </section>
+  {% else %}
+    <section class="card narrow">
+      {% if has_key %}
+        <h2>This data source has a key</h2>
+        <p>{% if source.last_sync_at %}Numbers last arrived on {{ source.last_sync_at|date:"j M Y, H:i" }}.{% else %}No numbers have arrived yet.{% endif %}
+          {{ campaign_count }} campaign{{ campaign_count|pluralize }} so far.</p>
+        {% if source.last_error %}<p class="notice error">The last post was refused: {{ source.last_error }}</p>{% endif %}
+        <p class="muted">The key is never shown again. If you lost it, or it may have leaked, make a new one: the extension then
+          stops sending for this account until you paste the new key into it.</p>
+        <form method="post" class="form">
+          {% csrf_token %}
+          <label class="check"><input type="checkbox" required> I understand the old key stops working</label>
+          <div class="actions"><button class="btn btn-primary" type="submit">Make a new key</button></div>
+        </form>
+      {% else %}
+        <h2>Set up the plugin</h2>
+        <p>Make the key for this ad account, then paste it into the Marketian Ads Sender extension.</p>
+        <form method="post" class="form">
+          {% csrf_token %}
+          <div class="actions"><button class="btn btn-primary" type="submit">Make the key</button></div>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <p class="muted">Address the extension posts to: <code>{{ csv_address }}</code>. It sends a report as CSV text, the same as a file
+    uploaded under Uploads: one row per day, with the campaign and at least one of impressions, clicks or cost.</p>
+{% endblock %}

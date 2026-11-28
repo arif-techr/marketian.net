@@ -7,6 +7,7 @@ The Google Ads feed.
   feed's key, takes numbers in and never gives any out.
 """
 
+import io
 import json
 import time
 
@@ -22,13 +23,14 @@ from django.utils.cache import add_never_cache_headers
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from core.importers import google_ads
+from core.importers import csv_import, google_ads
 from core.importers.csv_import import Refused
 from core.models import DataSource
 
 from .base import staff_required
 
 INGEST_PATH = "/ingest/google-ads/"
+CSV_PATH = "/ingest/csv/"
 POSTS_PER_HOUR = 60
 DAYS_SENT = 7  # each run sends the last week again: Google revises recent days
 
@@ -36,10 +38,13 @@ DAYS_SENT = 7  # each run sends the last week again: Google revises recent days
 @staff_required
 def source_feed(request, source_id):
     source = get_object_or_404(DataSource, pk=source_id)
-    fits = source.platform == DataSource.GOOGLE and source.method == DataSource.SCRIPT
+    plugin = source.method == DataSource.PLUGIN
+    fits = plugin or (source.platform == DataSource.GOOGLE and source.method == DataSource.SCRIPT)
     context = {
         "source": source,
         "fits": fits,
+        "plugin": plugin,
+        "csv_address": request.build_absolute_uri(CSV_PATH),
         "has_key": bool(source.token_hash),
         "campaign_count": source.campaigns.count(),
         "host": request.get_host(),
@@ -48,16 +53,21 @@ def source_feed(request, source_id):
     }
     if request.method == "POST":
         if not fits:
-            messages.error(request, "Set this data source to Google Ads and “Google Ads script” first.")
+            messages.error(request, "Set this data source to “Google Ads script” or “Browser plugin” first.")
             return redirect("source_feed", source_id=source.pk)
         key, source.token_hash = google_ads.new_key()
         source.save(update_fields=["token_hash"])
+        if plugin:
+            context.update(has_key=True, new_key=key)
+            response = render(request, "backoffice/source_plugin.html", context)
+            add_never_cache_headers(response)
+            return response
         # json.dumps writes each value as a quoted JavaScript string.
         context.update(has_key=True, script=render_to_string("backoffice/google_ads_script.js.txt", {
             "endpoint": json.dumps(request.build_absolute_uri(INGEST_PATH)), "account_id": json.dumps(source.account_id),
             "key": json.dumps(key), "days": DAYS_SENT,
         }))
-    response = render(request, "backoffice/source_feed.html", context)
+    response = render(request, "backoffice/source_plugin.html" if plugin else "backoffice/source_feed.html", context)
     add_never_cache_headers(response)  # the page may hold the key
     return response
 
@@ -116,3 +126,43 @@ def google_ads_ingest(request):
     # The one thing told back: where the history stands, so the next run goes on from there.
     through = source.history_through.isoformat() if source.history_through else None
     return answer(200, rows=stored_rows, placements=stored_placements, history_through=through)
+
+
+@csrf_exempt
+@require_POST
+def csv_ingest(request):
+    """Where the browser plugin posts: the text of a report as CSV (a file exported from the ad
+    platform, or the table the plugin read), opened by the key of a "Browser plugin" data source.
+    It goes through the same reader as a file uploaded in the back office."""
+    scheme, _, key = request.headers.get("Authorization", "").partition(" ")
+    source = google_ads.feed_source_for(key.strip()) if scheme.lower() == "bearer" else None
+    if source is None:
+        return answer(401)
+    if too_many(source):
+        return answer(429, "Too many posts in an hour.")
+    try:
+        if int(request.headers.get("Content-Length") or 0) > settings.DATA_UPLOAD_MAX_MEMORY_SIZE:
+            raise RequestDataTooBig
+        body = request.body
+    except (RequestDataTooBig, ValueError):
+        return answer(413, "The file is too large (5 MB at most). Send fewer days at a time.")
+
+    try:
+        parsed = csv_import.parse(io.BytesIO(body), source.platform)
+    except (UnicodeDecodeError, ValueError):
+        return answer(400, "This is not a CSV file we can read.")
+    if not parsed.rows:
+        problem = parsed.errors[0] if parsed.errors else "This file has no rows."
+        source.last_error = problem[:1000]
+        source.save(update_fields=["last_error"])
+        return answer(400, problem, errors=parsed.errors[:10])
+    try:
+        stored = csv_import.save(source, parsed)
+    except Refused as problem:
+        source.last_error = str(problem)[:1000]
+        source.save(update_fields=["last_error"])
+        return answer(400, str(problem))
+    return answer(
+        200, rows=stored, left_out=len(parsed.errors), errors=parsed.errors[:10],
+        day_from=parsed.day_from.isoformat(), day_to=parsed.day_to.isoformat(),
+    )

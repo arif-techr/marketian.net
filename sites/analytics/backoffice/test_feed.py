@@ -64,7 +64,7 @@ class FeedPageTests(Screens):
 
     def test_a_csv_or_meta_source_gets_no_key(self):
         source = factories.source(method=DataSource.UPLOAD)
-        self.assertContains(self.get("source_feed", source_id=source.pk), "for Google Ads only")
+        self.assertContains(self.get("source_feed", source_id=source.pk), "Automatic updates need")
         self.post("source_feed", source_id=source.pk)
         self.assertEqual(DataSource.objects.get(pk=source.pk).token_hash, "")
 
@@ -245,3 +245,93 @@ class IngestTests(TestCase):
                      ad_id="", ad="", final_url="", conversions=Decimal("0"), extra={})]
         with self.assertRaises(csv_import.Refused):
             csv_import.save(upload, google_ads.as_parsed(rows))
+
+
+PLUGIN_CSV = (
+    "Day,Campaign,Campaign ID,Ad group,Ad group ID,Ad ID,Headline 1,Final URL,Currency code,Impr.,Clicks,Cost\n"
+    "2026-11-19,SSG Fan Sale,11,Ceiling fans,21,31,Quiet fans,https://example.com/fans,BDT,1000,40,123.40\n"
+    "2026-11-20,SSG Fan Sale,11,Ceiling fans,21,31,Quiet fans,https://example.com/fans,BDT,500,10,30\n"
+)
+
+
+class PluginPageTests(Screens):
+    def test_a_plugin_source_gets_a_key_shown_once(self):
+        response = self.post("source_add", {"platform": "google", "label": "SSG by plugin", "account_id": "345-538-3568",
+                                            "method": "plugin", "currency": "BDT"})
+        source = DataSource.objects.get()
+        self.assertRedirects(response, url("source_feed", source_id=source.pk))
+        self.assertContains(self.get("source_feed", source_id=source.pk), "Make the key")
+        made = self.post("source_feed", source_id=source.pk)
+        key = made.context["new_key"]
+        self.assertContains(made, key)
+        self.assertContains(made, "/ingest/csv/")
+        self.assertEqual(google_ads.feed_source_for(key), DataSource.objects.get())
+        self.assertIsNone(google_ads.source_for(key))  # not a script feed's key
+        self.assertNotContains(self.get("source_feed", source_id=source.pk), key)
+        self.assertContains(self.get("sources"), "Plugin key")
+
+    def test_meta_may_use_the_plugin_too(self):
+        self.post("source_add", {"platform": "meta", "label": "SSG Meta", "account_id": "act_1", "method": "plugin", "currency": "BDT"})
+        self.assertEqual(DataSource.objects.get().method, "plugin")
+
+
+@two_hosts
+class CsvIngestTests(TestCase):
+    URL = "/ingest/csv/"
+
+    def setUp(self):
+        cache.clear()
+        self.client = Client(headers={"host": ADMIN})
+        self.source = factories.source(account_id="345-538-3568", method=DataSource.PLUGIN, label="SSG by plugin")
+        self.key, self.source.token_hash = google_ads.new_key()
+        self.source.save()
+
+    def send(self, text=PLUGIN_CSV, key=None):
+        headers = {"Authorization": f"Bearer {self.key if key is None else key}"}
+        return self.client.post(self.URL, text.encode("utf-8"), content_type="text/csv", headers=headers)
+
+    def test_a_report_is_stored_like_an_uploaded_file(self):
+        response = self.send()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True, "rows": 2, "left_out": 0, "errors": [], "day_from": "2026-11-19", "day_to": "2026-11-20"})
+        self.assertEqual(sum(row.impressions for row in MetricRow.objects.all()), 1500)
+        self.assertIn("Headline: Quiet fans", MetricRow.objects.first().content)
+        self.source.refresh_from_db()
+        self.assertIsNotNone(self.source.last_sync_at)
+
+    def test_the_same_report_twice_changes_nothing(self):
+        self.send()
+        self.send()
+        self.assertEqual((MetricRow.objects.count(), Campaign.objects.count()), (2, 1))
+
+    def test_rows_that_cannot_be_read_are_said_and_the_rest_is_kept(self):
+        text = PLUGIN_CSV + "not a day,SSG Fan Sale,11,Ceiling fans,21,31,Quiet fans,,BDT,1,1,1\n"
+        data = self.send(text).json()
+        self.assertEqual((data["rows"], data["left_out"]), (2, 1))
+        self.assertIn("Row", data["errors"][0])
+
+    def test_a_file_that_is_no_report_is_refused_and_remembered(self):
+        for text in ("hello", "Campaign,Impr.\nSSG,10\n", ""):
+            response = self.send(text)
+            self.assertEqual(response.status_code, 400, text)
+            self.assertFalse(response.json()["ok"])
+        self.assertFalse(MetricRow.objects.exists())
+        self.source.refresh_from_db()
+        self.assertTrue(self.source.last_error)
+
+    def test_a_failed_post_leaves_the_earlier_numbers(self):
+        self.send()
+        self.send("Campaign,Impr.\nSSG,10\n")
+        self.assertEqual(sum(row.impressions for row in MetricRow.objects.all()), 1500)
+
+    def test_only_a_plugin_sources_key_opens_it(self):
+        script, script_key = script_source()
+        for key in ("", "gads_wrong", script_key, self.source.token_hash):
+            self.assertEqual(self.send(key=key).status_code, 401, key[:10])
+        self.assertEqual(self.client.post(self.URL, b"x", content_type="text/csv").status_code, 401)
+        self.assertEqual(self.client.get(self.URL, headers={"Authorization": f"Bearer {self.key}"}).status_code, 405)
+        self.assertFalse(MetricRow.objects.exists())
+
+    def test_too_large(self):
+        with self.settings(DATA_UPLOAD_MAX_MEMORY_SIZE=100):
+            self.assertEqual(self.send().status_code, 413)

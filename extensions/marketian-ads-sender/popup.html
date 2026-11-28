@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Marketian Ads Sender</title>
+  <style>
+    body { width: 340px; margin: 0; padding: 14px; font: 13px/1.45 system-ui, sans-serif; color: #0E1A36; }
+    h1 { margin: 0 0 10px; font-size: 15px; }
+    h2 { margin: 14px 0 6px; font-size: 13px; }
+    label { display: block; margin: 8px 0 3px; font-weight: 600; }
+    select, input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #CBD3E1; border-radius: 6px; font: inherit; }
+    button { margin-top: 8px; padding: 7px 10px; border: 1px solid #CBD3E1; border-radius: 6px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button.primary { width: 100%; border-color: #1E3FA8; background: #1E3FA8; color: #fff; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #status { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: #EEF2FB; display: none; }
+    #status.ok { background: #E6F6EE; color: #0B6B3A; }
+    #status.bad { background: #FDECEC; color: #A61B1B; }
+    .muted { color: #5B6780; font-size: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    a { color: #1E3FA8; cursor: pointer; }
+    li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="row"><h1>Marketian Ads Sender</h1><a id="toggle">Settings</a></div>
+
+  <div id="send">
+    <label for="account">Ad account</label>
+    <select id="account"></select>
+    <button class="primary" id="send-page">Send the table on this page</button>
+    <button id="send-file" style="width:100%">Send a report file (CSV)…</button>
+    <input type="file" id="file" accept=".csv,text/csv" hidden>
+    <div id="status"></div>
+    <p class="muted">The table needs a row per day: in Google Ads use Segment → Time → Day, in Meta Ads Manager use Breakdown → Time → Day.</p>
+  </div>
+
+  <div id="settings" hidden>
+    <h2>Accounts</h2>
+    <ul id="accounts"></ul>
+    <h2>Add an account</h2>
+    <p class="muted">From Marketian Admin → Data sources → your “Browser plugin” source.</p>
+    <label for="label">Name</label><input type="text" id="label" placeholder="SSG Google Ads">
+    <label for="platform">Platform</label><select id="platform"><option value="google">Google Ads</option><option value="meta">Meta Ads</option></select>
+    <label for="address">Address</label><input type="text" id="address" value="https://admin.marketian.net/ingest/csv/">
+    <label for="account-id">Ad account ID</label><input type="text" id="account-id" placeholder="345-538-3568">
+    <label for="key">Key</label><input type="password" id="key" placeholder="gads_…">
+    <button class="primary" id="add">Save account</button>
+  </div>
+
+  <script src="lib.js"></script>
+  <script src="reader.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

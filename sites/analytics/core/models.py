@@ -58,10 +58,10 @@ class DataSource(models.Model):
 
     GOOGLE, META = "google", "meta"
     PLATFORMS = [(GOOGLE, "Google Ads"), (META, "Meta Ads")]
-    SCRIPT, API, UPLOAD = "script", "api", "upload"
-    METHODS = [(SCRIPT, "Google Ads script"), (API, "Meta Marketing API"), (UPLOAD, "CSV upload")]
+    SCRIPT, API, UPLOAD, PLUGIN = "script", "api", "upload", "plugin"
+    METHODS = [(SCRIPT, "Google Ads script"), (API, "Meta Marketing API"), (UPLOAD, "CSV upload"), (PLUGIN, "Browser plugin")]
     # Sources that fetch by themselves. They own their days: a CSV may not quietly overwrite them.
-    AUTOMATIC = (SCRIPT, API)
+    AUTOMATIC = (SCRIPT, API, PLUGIN)
 
     platform = models.CharField(max_length=10, choices=PLATFORMS)
     label = models.CharField(max_length=200)

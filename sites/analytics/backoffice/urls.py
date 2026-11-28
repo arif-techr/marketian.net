@@ -61,6 +61,7 @@ urlpatterns = [
     # Where the Google Ads script posts. Opened by the feed's key, not by a staff sign-in, and
     # without a name: every named page here is staff only (the tests check them all).
     path("ingest/google-ads/", views.google_ads_ingest),
+    path("ingest/csv/", views.csv_ingest),  # the browser plugin
 
     path("uploads/", views.upload_list, name="uploads"),
     path("uploads/add/", views.upload_add, name="upload_add"),

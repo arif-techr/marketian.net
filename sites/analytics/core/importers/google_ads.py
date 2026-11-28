@@ -46,6 +46,13 @@ def source_for(key):
     return DataSource.objects.filter(platform=DataSource.GOOGLE, method=DataSource.SCRIPT, token_hash=hash_key(key)).first()
 
 
+def feed_source_for(key):
+    """The data source a browser plugin's key opens (either platform), or None."""
+    if not key or not key.startswith(KEY_PREFIX) or len(key) > 200:
+        return None
+    return DataSource.objects.filter(method=DataSource.PLUGIN, token_hash=hash_key(key)).first()
+
+
 def digits(account_id):
     """700-115-0766 and 7001150766 are the same account."""
     return re.sub(r"\D", "", str(account_id or ""))

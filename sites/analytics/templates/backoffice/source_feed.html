@@ -14,8 +14,8 @@
   {% if not fits %}
     <section class="card narrow">
       <p class="notice warn">This data source is set to {{ source.get_platform_display }} with “{{ source.get_method_display }}”.
-        Automatic updates by script are for Google Ads only.</p>
-      <p>To use them here, <a href="{% url 'source_edit' source.pk %}">edit the data source</a> and choose Google Ads and “Google Ads script”.</p>
+        Automatic updates need “Google Ads script” (Google Ads only) or “Browser plugin”.</p>
+      <p>To use them here, <a href="{% url 'source_edit' source.pk %}">edit the data source</a> and choose one of the two.</p>
     </section>
   {% else %}
     {% if local_only %}
