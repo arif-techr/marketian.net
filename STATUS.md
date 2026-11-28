@@ -8,7 +8,8 @@ Plans: Tracking [05–07](Project%20Planning/07-tracking-build-queue.md), Market
 Six sites of this repo run on the Hostinger VPS (`201.18.200.226`, repo at `/opt/sites`), all with Let's Encrypt
 HTTPS: marketian.net (+ marketain.net), accounts., metadata., links., wa.marketian.net, and since 28 Nov
 **admin.marketian.net + analytics.marketian.net** (one container, `sites/analytics`). DNS is at Namecheap.
-The five older sites still run the code of 18 Nov (`b833273`): only analytics was built on 28 Nov.
+Portfolio, accounts, metadata and WA still run the code of 18 Nov (`b833273`); Links and Analytics were rebuilt on
+28 Nov (`65e504b`).
 
 **Updating the live sites:** push to `main`, then on the server `cd /opt/sites && bash scripts/deploy.sh`
 (or `deploy.sh <service>`). Never start the proxy with `CADDYFILE=` set there, and never run
@@ -140,7 +141,7 @@ account + `ADMIN_EMAILS`) and `analytics.` (clients, logins the owner creates; n
 - **The Google Ads feed needs the live server:** Google runs the script on its own servers, which can't reach
   `admin.localhost`. It has only been tried with the script run against stand-ins and its post sent to the
   local site, never in a real Google Ads account.
-- **Live clicks (28 Nov, not deployed):** a client's `/live/` page shows the clicks on the short links
+- **Live clicks (live since 28 Nov):** a client's `/live/` page shows the clicks on the short links
   (links.marketian.net) used in their ads, refreshed every 5 seconds; set up in Admin → Live links. Google's own
   numbers can't be real time (they are 1-3 hours behind at Google), so this is the real-time part. To switch it
   on on the server: `bash scripts/enable-live-clicks.sh <your Marketian account email>` (rebuilds Links and
