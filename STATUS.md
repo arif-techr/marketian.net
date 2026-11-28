@@ -5,8 +5,10 @@ Plans: Tracking [05–07](Project%20Planning/07-tracking-build-queue.md), Market
 
 ## Live
 
-Five sites run on the Hostinger VPS (`201.18.200.226`, repo at `/opt/sites`), all with Let's Encrypt HTTPS:
-marketian.net (+ marketain.net), accounts., metadata., links. and wa.marketian.net. DNS is at Namecheap.
+Six sites of this repo run on the Hostinger VPS (`201.18.200.226`, repo at `/opt/sites`), all with Let's Encrypt
+HTTPS: marketian.net (+ marketain.net), accounts., metadata., links., wa.marketian.net, and since 28 Nov
+**admin.marketian.net + analytics.marketian.net** (one container, `sites/analytics`). DNS is at Namecheap.
+The five older sites still run the code of 18 Nov (`b833273`): only analytics was built on 28 Nov.
 
 **Updating the live sites:** push to `main`, then on the server `cd /opt/sites && bash scripts/deploy.sh`
 (or `deploy.sh <service>`). Never start the proxy with `CADDYFILE=` set there, and never run
@@ -123,7 +125,7 @@ Before using the admin pages: your own email must be verified on accounts. Until
 - One Marketian account for everything, admin pages included (`ADMIN_EMAILS` per site). WA also keeps
   its username/password sign-in for team members and its admin.
 
-## Marketian Analytics and Admin (28 Nov, local only)
+## Marketian Analytics and Admin (live since 28 Nov)
 
 New site `sites/analytics`, one Django project answering two addresses: `admin.` (back office, Marketian
 account + `ADMIN_EMAILS`) and `analytics.` (clients, logins the owner creates; no sign-up). Design:
@@ -141,10 +143,13 @@ account + `ADMIN_EMAILS`) and `analytics.` (clients, logins the owner creates; n
 - **Try it on a PC:** `scripts/local-up.sh you@example.com`, then
   `docker compose -f docker-compose.local.yml exec analytics python manage.py seed_demo_analytics`
   (prints two client logins) → http://admin.localhost and http://analytics.localhost.
-- **Going live:** switched on in the root `docker-compose.yml` and `proxy/Caddyfile`. First time on the server:
-  `bash scripts/go-live-analytics.sh <your Marketian account email>` (settings, database, sign-in, start,
-  proxy). Until that has run there, **do not run `deploy.sh`** on the server: it stops at the missing
-  `sites/analytics/.env`.
+- **Live (28 Nov, `676c815`):** `scripts/go-live-analytics.sh arif.techr@gmail.com` was run on the server
+  (settings, database `analytics`, product `admin` registered, container, proxy reloaded without a restart).
+  That email was marked verified on the live accounts site by hand, with the owner's say-so (email does not
+  send there yet). The live Admin is empty: no companies or data sources. Update it later with
+  `bash scripts/deploy.sh analytics`.
+- **Next, by the owner:** sign in at https://admin.marketian.net, add the Google Ads data source, make the key
+  and script, paste it in Google Ads and press Preview. That is the first real run of the script.
 
 ## Being built
 
