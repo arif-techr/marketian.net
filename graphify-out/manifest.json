@@ -6990,9 +6990,9 @@
     "semantic_hash": ""
   },
   "Project Planning/02-status.md": {
-    "mtime": 1795785749.2435653,
-    "seen": 1795790301.3287468,
-    "ast_hash": "046ad72c7fdeb8c17a0d320121da80a9",
+    "mtime": 1795854618.2722857,
+    "seen": 1795854645.6507256,
+    "ast_hash": "c6eac97680748b2b0a8faee4281e0b11",
     "semantic_hash": ""
   },
   "Project Planning/03-decisions.md": {
@@ -7050,9 +7050,9 @@
     "semantic_hash": ""
   },
   "STATUS.md": {
-    "mtime": 1795785749.2435653,
-    "seen": 1795790301.3307467,
-    "ast_hash": "11847aaa356746b594bd70604be9bfb5",
+    "mtime": 1795854618.2713122,
+    "seen": 1795854645.6523945,
+    "ast_hash": "8fd5b4b8e70c2a81f7467fd64b0d60e3",
     "semantic_hash": ""
   },
   "sites/_template/public/index.html": {
@@ -8010,9 +8010,9 @@
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/forms.py": {
-    "mtime": 1795789936.9820507,
-    "seen": 1795790301.0982177,
-    "ast_hash": "2559298d32fb404e7551335d2b891da5",
+    "mtime": 1795853083.6866827,
+    "seen": 1795853448.4345832,
+    "ast_hash": "3193cc4c4ec7d28b1147d33cfb86ea85",
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/templatetags/__init__.py": {
@@ -8028,21 +8028,21 @@
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/tests.py": {
-    "mtime": 1795789773.2945466,
-    "seen": 1795790301.0982177,
-    "ast_hash": "4ede88e19a8d688244d55ac76c455ff1",
+    "mtime": 1795790442.2355323,
+    "seen": 1795853448.4345832,
+    "ast_hash": "6bd63a032d9e32a8d72a196f2d236a27",
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/urls.py": {
-    "mtime": 1795790282.2267692,
-    "seen": 1795790301.0982177,
-    "ast_hash": "9d3e98a9a528bd73ce4e4836ef028ac2",
+    "mtime": 1795854443.1332552,
+    "seen": 1795854645.4167745,
+    "ast_hash": "7306e3ccbb885a87c8017819e0b4ca57",
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/views/__init__.py": {
-    "mtime": 1795790282.2267692,
-    "seen": 1795790301.0982177,
-    "ast_hash": "e6b6f6b4478397822d096bd47c7ee687",
+    "mtime": 1795854443.1332552,
+    "seen": 1795854645.4167745,
+    "ast_hash": "fff1d287a699f4088a8d2380bdc38328",
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/views/base.py": {
@@ -8052,9 +8052,9 @@
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/views/campaigns.py": {
-    "mtime": 1795790282.2247689,
-    "seen": 1795790301.0982177,
-    "ast_hash": "475aa76b90576deb67f11bdd98756479",
+    "mtime": 1795853083.6772451,
+    "seen": 1795853448.435584,
+    "ast_hash": "ab112566061d93535a1f42e0484056de",
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/views/client_users.py": {
@@ -8082,9 +8082,9 @@
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/views/sources.py": {
-    "mtime": 1795790282.2257712,
-    "seen": 1795790301.0982177,
-    "ast_hash": "cc26744034d619ac456c045832c62b76",
+    "mtime": 1795854443.1332552,
+    "seen": 1795854645.417775,
+    "ast_hash": "46d403943187b4122f4d1897b6d37622",
     "semantic_hash": ""
   },
   "sites/analytics/backoffice/views/uploads.py": {
@@ -8118,9 +8118,9 @@
     "semantic_hash": ""
   },
   "sites/analytics/core/matching.py": {
-    "mtime": 1795789404.394008,
-    "seen": 1795790301.0982177,
-    "ast_hash": "c2eee7a6d3776f8b46665b9784d3ef5d",
+    "mtime": 1795853107.833111,
+    "seen": 1795853448.436584,
+    "ast_hash": "8f41fe78b8615afe93b9bfea5f2df1f2",
     "semantic_hash": ""
   },
   "sites/analytics/core/migrations/0001_initial.py": {
@@ -8262,15 +8262,15 @@
     "semantic_hash": ""
   },
   "sites/analytics/portal/urls.py": {
-    "mtime": 1795788850.6232736,
-    "seen": 1795790301.0982177,
-    "ast_hash": "8fc4ebf821085b3d1bf1238959906b6f",
+    "mtime": 1795790499.927556,
+    "seen": 1795853448.4415824,
+    "ast_hash": "e2b09ca8d49658264db9b034cdd747ad",
     "semantic_hash": ""
   },
   "sites/analytics/portal/views.py": {
-    "mtime": 1795788851.4411361,
-    "seen": 1795790301.0982177,
-    "ast_hash": "37fde302e64b9ade9a4831008340b2cc",
+    "mtime": 1795790631.8191357,
+    "seen": 1795853448.4415824,
+    "ast_hash": "c6379661a0e66306b78c8230c347f5d2",
     "semantic_hash": ""
   },
   "sites/analytics/product/__init__.py": {
@@ -8286,9 +8286,9 @@
     "semantic_hash": ""
   },
   "sites/analytics/product/settings.py": {
-    "mtime": 1795788814.8013496,
-    "seen": 1795790301.0982177,
-    "ast_hash": "6ddb914b693c0f64fa70f31a0661212b",
+    "mtime": 1795854443.1355865,
+    "seen": 1795854645.4270165,
+    "ast_hash": "c91dcce83f700c0761531bf177ba4398",
     "semantic_hash": ""
   },
   "sites/analytics/product/urls.py": {
@@ -8346,9 +8346,9 @@
     "semantic_hash": ""
   },
   "Project Planning/10-analytics-build-queue.md": {
-    "mtime": 1795790246.8960426,
-    "seen": 1795790301.3297462,
-    "ast_hash": "beb98e1dcf9b901a1c4054599275b8c3",
+    "mtime": 1795854618.2713122,
+    "seen": 1795854645.6513581,
+    "ast_hash": "e7b1b02ba55b8d2a80944f8606ea1af3",
     "semantic_hash": ""
   },
   "sites/analytics/requirements.txt": {
@@ -8418,9 +8418,9 @@
     "semantic_hash": ""
   },
   "sites/analytics/templates/backoffice/no_access.html": {
-    "mtime": 1795788899.5854058,
-    "seen": 1795790301.3317466,
-    "ast_hash": "832bfd6e33b76f261b24a6abf56f0239",
+    "mtime": 1795853852.2731504,
+    "seen": 1795854645.657971,
+    "ast_hash": "fe362867b7c5f7fe546c5661894c0ac1",
     "semantic_hash": ""
   },
   "sites/analytics/templates/backoffice/service_form.html": {
@@ -8442,15 +8442,15 @@
     "semantic_hash": ""
   },
   "sites/analytics/templates/backoffice/sources.html": {
-    "mtime": 1795790062.5486505,
-    "seen": 1795790301.3317466,
-    "ast_hash": "e27dc1ee86d8a346ed1fecfdcae86627",
+    "mtime": 1795854443.1345842,
+    "seen": 1795854645.6589687,
+    "ast_hash": "5c5fc6c6677cd5351bde523a096f9538",
     "semantic_hash": ""
   },
   "sites/analytics/templates/panel_base.html": {
-    "mtime": 1795788895.3768883,
-    "seen": 1795790301.3317466,
-    "ast_hash": "100edcd816cf55b0ba9854d017172b62",
+    "mtime": 1795790474.3417046,
+    "seen": 1795853448.6982086,
+    "ast_hash": "550b3fad3d08a6fa970bae1147e890e6",
     "semantic_hash": ""
   },
   "sites/analytics/templates/panel_plain.html": {
@@ -8460,9 +8460,9 @@
     "semantic_hash": ""
   },
   "sites/analytics/templates/portal/login.html": {
-    "mtime": 1795788900.4091516,
-    "seen": 1795790301.3317466,
-    "ast_hash": "993759a24da062f4a63446fa43d838c9",
+    "mtime": 1795790480.2548015,
+    "seen": 1795853448.699209,
+    "ast_hash": "932df96578d854c7f961b0efe0ec6b7f",
     "semantic_hash": ""
   },
   "sites/analytics/static/img/favicon.svg": {
@@ -8553,6 +8553,192 @@
     "mtime": 1795785271.816139,
     "seen": 1795790301.352892,
     "ast_hash": "ef519aabf6442ed071df69e237d4a203",
+    "semantic_hash": ""
+  },
+  "sites/analytics/core/management/__init__.py": {
+    "mtime": 1795853253.905643,
+    "seen": 1795853448.436584,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/analytics/core/management/commands/__init__.py": {
+    "mtime": 1795853253.905643,
+    "seen": 1795853448.436584,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/analytics/core/management/commands/seed_demo_analytics.py": {
+    "mtime": 1795853252.5506139,
+    "seen": 1795853448.436584,
+    "ast_hash": "26235957da32e6dbee975fe23d9bc8b1",
+    "semantic_hash": ""
+  },
+  "sites/analytics/core/tests/test_seed.py": {
+    "mtime": 1795853253.9398167,
+    "seen": 1795853448.4395845,
+    "ast_hash": "36894bc246efafe9d9f97f40ee86026e",
+    "semantic_hash": ""
+  },
+  "sites/analytics/portal/auth.py": {
+    "mtime": 1795790625.187101,
+    "seen": 1795853448.4415824,
+    "ast_hash": "8c80649f9f4e7b64c87ae5f485712042",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/_moves.html": {
+    "mtime": 1795790531.3451383,
+    "seen": 1795853448.6952102,
+    "ast_hash": "799b103213e2083658d7b6e6bc8f5953",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/assignment_delete.html": {
+    "mtime": 1795790535.484658,
+    "seen": 1795853448.6952102,
+    "ast_hash": "f7b867ec7a38b08f657618635e0c9ec4",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/assignment_form.html": {
+    "mtime": 1795790534.672278,
+    "seen": 1795853448.6952102,
+    "ast_hash": "585edca3cdbca7a5c66f84ae1d711e70",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/assignments.html": {
+    "mtime": 1795790533.8447526,
+    "seen": 1795853448.6952102,
+    "ast_hash": "ebf7430c7b2a14da2625100a693daeaf",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/campaigns.html": {
+    "mtime": 1795790532.1654253,
+    "seen": 1795853448.6962106,
+    "ast_hash": "cab5c1ae3cf7112d88a65377e259d81f",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/campaigns_assign.html": {
+    "mtime": 1795790533.0198586,
+    "seen": 1795853448.6962106,
+    "ast_hash": "7b4109e6557a4dc54eaf59b7b1eb288a",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/client_user_deactivate.html": {
+    "mtime": 1795790601.6082447,
+    "seen": 1795853448.6962106,
+    "ast_hash": "af1128d14f6854c783ebaaa13faa76b7",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/client_user_form.html": {
+    "mtime": 1795790599.943921,
+    "seen": 1795853448.6962106,
+    "ast_hash": "054b590b10f1e08fce2af5324815c2b8",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/client_users.html": {
+    "mtime": 1795790599.115378,
+    "seen": 1795853448.6962106,
+    "ast_hash": "7ffc7413a47b8ae1c4d89d78424f9c09",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/report_form.html": {
+    "mtime": 1795790567.9640126,
+    "seen": 1795853448.697209,
+    "ast_hash": "5d8973764cfa762b3a3bbf38ef58e527",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/report_view.html": {
+    "mtime": 1795790568.768149,
+    "seen": 1795853448.697209,
+    "ast_hash": "7de33828eaf9fd4d6a4fd1c27eed2949",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/reports.html": {
+    "mtime": 1795790567.144518,
+    "seen": 1795853448.697209,
+    "ast_hash": "f99675adf5398abdcfa65e74ddac873a",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/upload.html": {
+    "mtime": 1795790635.712092,
+    "seen": 1795853448.6982086,
+    "ast_hash": "88e1095909ec949f602e6c3be002375c",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/upload_form.html": {
+    "mtime": 1795790634.8851502,
+    "seen": 1795853448.6982086,
+    "ast_hash": "1d7aea1158bdd4fe72cb0ce78061f6e1",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/uploads.html": {
+    "mtime": 1795790634.0591776,
+    "seen": 1795853448.6982086,
+    "ast_hash": "497e148e8b28d4b23b342d996550c8f1",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/portal/_head.html": {
+    "mtime": 1795790475.1636999,
+    "seen": 1795853448.699209,
+    "ast_hash": "f8df715abc7d902be11a9ec9aab644a0",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/portal/_range.html": {
+    "mtime": 1795790476.918463,
+    "seen": 1795853448.699209,
+    "ast_hash": "e14d0f57a1f3a70596572eeeef1cc100",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/portal/base.html": {
+    "mtime": 1795790475.9761498,
+    "seen": 1795853448.699209,
+    "ast_hash": "99f2d4c26e0eb80158e47aac1a1fe1d6",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/portal/dashboard.html": {
+    "mtime": 1795790477.7320275,
+    "seen": 1795853448.699209,
+    "ast_hash": "38b8aad0601995416f63f59ccef03351",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/portal/profile.html": {
+    "mtime": 1795790479.419325,
+    "seen": 1795853448.699209,
+    "ast_hash": "28b28674b488e6378fb98e3be4f838d0",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/portal/report.html": {
+    "mtime": 1795790499.0909445,
+    "seen": 1795853448.699209,
+    "ast_hash": "4b0bd0e6c375172ad3efd4b4a53d7c47",
+    "semantic_hash": ""
+  },
+  "sites/analytics/backoffice/test_feed.py": {
+    "mtime": 1795854511.6324553,
+    "seen": 1795854645.4167745,
+    "ast_hash": "7f2e8ce6dbeaeebf08113906cf1bd4f1",
+    "semantic_hash": ""
+  },
+  "sites/analytics/backoffice/views/feeds.py": {
+    "mtime": 1795854505.0557008,
+    "seen": 1795854645.417775,
+    "ast_hash": "8a9448cdeedc16e292394af000050ad7",
+    "semantic_hash": ""
+  },
+  "sites/analytics/core/importers/google_ads.py": {
+    "mtime": 1795854505.0546706,
+    "seen": 1795854645.4187737,
+    "ast_hash": "2a6e99c610def275722e20e6763166e9",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/google_ads_script.js.txt": {
+    "mtime": 1795854505.0557008,
+    "seen": 1795854645.6569414,
+    "ast_hash": "d2532e17ffbc6cce3c2ea14fd84a6339",
+    "semantic_hash": ""
+  },
+  "sites/analytics/templates/backoffice/source_feed.html": {
+    "mtime": 1795854443.1345842,
+    "seen": 1795854645.657971,
+    "ast_hash": "e70ca33d0e036d68a329e508e70c4b01",
     "semantic_hash": ""
   },
   "sites/sms/web/package-lock.json": {
