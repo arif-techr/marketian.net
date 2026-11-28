@@ -16,6 +16,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
+from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -43,7 +44,8 @@ def campaigns_address(filters=""):
 
 @staff_required
 def campaign_list(request):
-    found = Campaign.objects.select_related("source", "service__company").order_by("name", "pk")
+    # Lower: "ssg reels" belongs next to "SSG Fan Sale", whatever the database's own order is.
+    found = Campaign.objects.select_related("source", "service__company").order_by(Lower("name"), "pk")
     chosen = {
         "q": request.GET.get("q", "").strip(),
         "source": numeric(request.GET.get("source")),
@@ -98,7 +100,9 @@ def campaigns_assign(request):
         messages.success(request, f"{count} campaign{'' if count == 1 else 's'} assigned to {service}.")
         return redirect(campaigns_address(filters))
 
-    moves = matching.preview(rule, campaigns=picked)
+    # Only the ticked campaigns are assigned on confirm, so only they are shown.
+    ticked = {campaign.pk for campaign in picked}
+    moves = [move for move in matching.preview(rule, campaigns=picked) if move[0].pk in ticked]
     context = {"service": service, "picked": picked, "moves": moves, "staying": len(picked) - len(moves), "filters": filters}
     return render(request, "backoffice/campaigns_assign.html", context)
 
@@ -133,6 +137,8 @@ def assignment_edit(request, rule_id=None):
             previewed = form.fingerprint()
     else:
         initial = {key: request.GET[key] for key in ("method",) if request.GET.get(key)}
+        if not rule:
+            initial.setdefault("method", MatchRule.ACCOUNT)
         if not rule and numeric(request.GET.get("service")):
             initial["service"] = numeric(request.GET.get("service"))
         form = MatchRuleForm(instance=rule, initial=initial)

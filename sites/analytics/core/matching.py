@@ -12,6 +12,8 @@ after every change to a rule. preview() shows what a rule would move before it i
 
 from datetime import datetime, timezone
 
+from django.db.models.functions import Lower
+
 from .models import Campaign, MatchRule, MetricRow
 
 STRONGEST_FIRST = (MatchRule.MANUAL, MatchRule.NAME, MatchRule.ACCOUNT)
@@ -146,7 +148,7 @@ def preview(rule, campaigns=None):
     rules = Rules(candidate=rule, picked=campaigns)
     rules.preload()
     moves = []
-    for campaign in Campaign.objects.select_related("source", "service").order_by("name", "pk"):
+    for campaign in Campaign.objects.select_related("source", "service").order_by(Lower("name"), "pk"):
         service, _ = rules.resolve(campaign)
         if campaign.service_id != (service.pk if service else None):
             moves.append((campaign, campaign.service, service))

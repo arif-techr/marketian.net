@@ -72,6 +72,12 @@ class DataSourceForm(forms.ModelForm):
     """The secrets of a source (the script's token, the Meta token) are not in this form: they
     are never shown and never changed here."""
 
+    # Not the model's own 3-character field: "taka" should get our message, not "at most 3 characters".
+    currency = forms.CharField(
+        required=False, max_length=20,
+        help_text="The ad account's own currency as three letters, for example BDT or USD. Used when a file doesn't name one.",
+    )
+
     class Meta:
         model = DataSource
         fields = ["platform", "label", "account_id", "method", "currency"]
@@ -79,7 +85,6 @@ class DataSourceForm(forms.ModelForm):
         help_texts = {
             "label": "A name you will recognise, for example “SSG Google Ads”.",
             "account_id": "As the platform shows it: 123-456-7890 for Google Ads, act_1234567890 for Meta Ads.",
-            "currency": "The ad account's own currency as three letters, for example BDT or USD. Used when a file doesn't name one.",
         }
 
     def __init__(self, *args, **kwargs):

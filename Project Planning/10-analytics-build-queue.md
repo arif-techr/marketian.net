@@ -144,7 +144,7 @@ Tests (`core/tests/test_csv_import.py`): both platforms' sample files import; re
 source refused, accepted with `replace=True`; currency taken from `Amount spent (BDT)`; campaigns
 created once and matched by rules after import.
 
-### ⬜ Task 5: Back office screens
+### ✅ Task 5: Back office screens
 
 Sidebar: Dashboard, Companies, Services, Campaigns, Reports, Client users, Data sources, Uploads.
 Views under `backoffice/views/`, all staff-only:
@@ -160,7 +160,7 @@ Tests (`backoffice/tests.py`): non-staff get 403 on every URL in `backoffice.url
 URL names); creating a company → service → report → client user through the forms; the rule preview
 lists the campaigns that would move; the upload flow imports a sample CSV and shows its errors.
 
-### ⬜ Task 6: Client portal
+### ✅ Task 6: Client portal
 
 **Produces (`portal/auth.py`):** `login(request, user)`, `logout(request)`, `current_user(request) -> ClientUser | None`
 (session key `portal_user`), decorator `client_required`, `reports_for(user) -> QuerySet[Report]`

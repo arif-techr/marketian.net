@@ -107,6 +107,21 @@ Before using the admin pages: your own email must be verified on accounts. Until
 - One Marketian account for everything, admin pages included (`ADMIN_EMAILS` per site). WA also keeps
   its username/password sign-in for team members and its admin.
 
+## Marketian Analytics and Admin (28 Nov, local only)
+
+New site `sites/analytics`, one Django project answering two addresses: `admin.` (back office, Marketian
+account + `ADMIN_EMAILS`) and `analytics.` (clients, logins the owner creates; no sign-up). Design:
+`Project Planning/09-analytics-design.md`; build plan and progress: `10-analytics-build-queue.md`.
+
+- **Done (tasks 1-6):** companies, services, data sources, CSV upload (Google Ads and Meta exports), campaigns
+  with the three ways of assigning (by ad account / naming rule / by hand), reports with chosen columns,
+  client users; the client portal (login, dashboard, report pages, CSV download, profile). 328 tests.
+- **Not built yet (tasks 7-9):** the Google Ads script feed, the Meta Marketing API feed, the site README.
+- **Try it on a PC:** `scripts/local-up.sh you@example.com`, then
+  `docker compose -f docker-compose.local.yml exec analytics python manage.py seed_demo_analytics`
+  (prints two client logins) → http://admin.localhost and http://analytics.localhost.
+- Not in the root `docker-compose.yml` or the live Caddyfile: not live.
+
 ## Being built
 
 - **Marketian SMS** (`sites/sms`, not live): Next.js panel + a new Django API on PostgreSQL with Marketian
