@@ -64,15 +64,68 @@ function sendAccount() {
   }
 }
 
-function adRows(day) {
-  var rows = [];
-  var withAds = {};
-  var found = AdsApp.search(
+// The ad's own text. Asked for in a first try; if Google refuses one of these fields, the ads
+// are fetched again without them, so the numbers always arrive.
+var AD_TEXT_FIELDS =
+  'ad_group_ad.ad.responsive_search_ad.headlines, ad_group_ad.ad.responsive_search_ad.descriptions, ' +
+  'ad_group_ad.ad.responsive_display_ad.headlines, ad_group_ad.ad.responsive_display_ad.long_headline, ' +
+  'ad_group_ad.ad.responsive_display_ad.descriptions, ad_group_ad.ad.responsive_display_ad.business_name, ' +
+  'ad_group_ad.ad.expanded_text_ad.headline_part1, ad_group_ad.ad.expanded_text_ad.headline_part2, ' +
+  'ad_group_ad.ad.expanded_text_ad.description, ad_group_ad.ad.image_ad.image_url, ';
+
+function searchAds(day, withText) {
+  return AdsApp.search(
     'SELECT campaign.id, campaign.name, ad_group.id, ad_group.name, ad_group_ad.ad.id, ' +
     'ad_group_ad.ad.name, ad_group_ad.ad.type, ad_group_ad.ad.final_urls, ' +
+    (withText ? AD_TEXT_FIELDS : '') +
     'metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions ' +
     'FROM ad_group_ad ' +
     "WHERE segments.date = '" + day + "' AND metrics.impressions > 0");
+}
+
+function texts(list) {
+  var found = [];
+  for (var i = 0; list && i < list.length; i++) {
+    var text = list[i] && (list[i].text || list[i]);
+    if (text && typeof text === 'string') {
+      found.push(text);
+    }
+  }
+  return found.join(' | ');
+}
+
+// What the ad shows, one kind per line: "Headline: A | B", "Description: C"...
+function adContent(ad) {
+  var lines = [];
+  function add(label, value) {
+    if (value) {
+      lines.push(label + ': ' + value);
+    }
+  }
+  add('Ad type', ad.type);
+  var search = ad.responsiveSearchAd || {};
+  var display = ad.responsiveDisplayAd || {};
+  var text = ad.expandedTextAd || {};
+  add('Headline', texts(search.headlines) || texts(display.headlines) ||
+      texts([text.headlinePart1, text.headlinePart2]));
+  add('Long headline', display.longHeadline && display.longHeadline.text);
+  add('Description', texts(search.descriptions) || texts(display.descriptions) || text.description);
+  add('Business name', display.businessName);
+  add('Image', ad.imageAd && ad.imageAd.imageUrl);
+  return lines.join('\n');
+}
+
+function adRows(day) {
+  var rows = [];
+  var withAds = {};
+  var found;
+  try {
+    found = searchAds(day, true);
+    found.hasNext();
+  } catch (problem) {
+    Logger.log('Ad texts were left out (' + problem + ').');
+    found = searchAds(day, false);
+  }
   while (found.hasNext()) {
     var row = found.next();
     var ad = row.adGroupAd.ad;
@@ -86,6 +139,7 @@ function adRows(day) {
       ad_id: String(ad.id),
       ad: ad.name || ((ad.type || 'Ad') + ' ' + ad.id),
       final_url: (ad.finalUrls && ad.finalUrls.length) ? ad.finalUrls[0] : '',
+      content: adContent(ad),
       impressions: Number(row.metrics.impressions),
       clicks: Number(row.metrics.clicks),
       cost_micros: Number(row.metrics.costMicros),

@@ -17,7 +17,7 @@ from django.db import transaction
 
 from core.models import DataSource, MetricRow, PlacementRow
 
-from .csv_import import IDENT, NAME, URL, Parsed, save
+from .csv_import import CONTENT_MAX, IDENT, NAME, URL, Parsed, save
 
 KEY_PREFIX = "gads_"
 MAX_ROWS = 20000  # ad rows plus placement rows in one post
@@ -125,6 +125,7 @@ def read_rows(items, today, currency, placements):
                 ad_group_id=read_text(item.get("ad_group_id"), IDENT) or ad_group[:IDENT], ad_group=ad_group,
                 ad_id=read_text(item.get("ad_id"), IDENT) or ad[:IDENT], ad=ad,
                 final_url=read_text(item.get("final_url"), URL),
+                content=read_text(item.get("content"), CONTENT_MAX),
                 conversions=read_decimal(item.get("conversions", 0), where, "conversions"),
                 extra={},
             )

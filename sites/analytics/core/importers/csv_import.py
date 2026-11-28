@@ -38,6 +38,7 @@ HEADINGS = {
         ("Ad group", "ad_group"),
         ("Ad group ID", "ad_group_id"),
         ("Ad ID", "ad_id"),
+        ("Ad name", "ad"),
         ("Final URL", "final_url"),
         ("Impr.", "impressions"),
         ("Clicks", "clicks"),
@@ -67,6 +68,14 @@ HEADINGS = {
     ],
 }
 AMOUNT_SPENT = re.compile(r"(amount spent) \(([a-z]{3})\)")
+# The columns that say what an ad shows: "Headline 1", "Description 2", "Long headline", Meta's
+# "Body (ad settings)"... Their text becomes the ad's content, one line per kind (read_content).
+# Not "Headline 1 position" and the like, which say where a text is pinned.
+CONTENT = re.compile(
+    r"(headlines?|long headlines?|descriptions?|body|primary text|title|business name|call to action(?: text)?"
+    r"|ad type|image name|video name|preview link)(?: \d+)?(?: \(ad settings\))?"
+)
+CONTENT_MAX = 4000
 # Said in the messages, so the owner knows what the file should look like.
 HELP = {
     DataSource.GOOGLE: {
@@ -198,6 +207,26 @@ def failed(message):
     return Parsed([], [message], None, None)
 
 
+def content_columns(extras):
+    """Of the columns we keep as they came, the ones that hold an ad's text: [(index, label)],
+    the label without its number ("Headline 2" → "Headline")."""
+    found = []
+    for index, heading in extras.items():
+        if CONTENT.fullmatch(heading_key(heading)):
+            found.append((index, re.sub(r" \d+(?= \(|$)", "", heading)))
+    return found
+
+
+def read_content(cells, columns):
+    """What the ad shows, from one line of the file: "Headline: A | B" then "Description: C"..."""
+    texts = {}
+    for index, label in columns:
+        value = tidy(cells[index]) if index < len(cells) else ""
+        if value and value not in texts.setdefault(label, []):
+            texts[label].append(value)
+    return "\n".join(f"{label}: {' | '.join(values)}" for label, values in texts.items() if values)[:CONTENT_MAX]
+
+
 def add_up(rows, key):
     """Rows about the same thing on the same day (a file split by device or network has several)
     become one row, their numbers added. The rows given are left as they are."""
@@ -245,6 +274,7 @@ def parse(file, platform):
 
     labels = {field: tidy(heading_line[index]) for field, index in columns.items()}
     extras = {index: tidy(cell) for index, cell in enumerate(heading_line) if index not in columns.values() and tidy(cell)}
+    ad_text = content_columns(extras)
     # "Reporting starts" is only the day when the file has no Day column of its own.
     day_is_a_range = heading_key(labels["day"]) == "reporting starts" and "day_end" in columns
 
@@ -274,6 +304,7 @@ def parse(file, platform):
             "ad_id": (cell("ad_id") or cell("ad"))[:IDENT],
             "ad": cell("ad")[:NAME],
             "final_url": cell("final_url")[:URL],
+            "content": read_content(cells, ad_text),
             "impressions": read_number(cell("impressions"), labels.get("impressions"), whole=True),
             "clicks": read_number(cell("clicks"), labels.get("clicks"), whole=True),
             "cost": read_number(cell("cost"), labels.get("cost")),
@@ -404,7 +435,8 @@ def save(source, parsed, replace=False):
         stored = [
             MetricRow(
                 campaign=row["owner"], day=row["day"], ad_group_id=row["ad_group_id"], ad_group_name=row["ad_group"],
-                ad_id=row["ad_id"], ad_name=row["ad"], final_url=row["final_url"], impressions=row["impressions"],
+                ad_id=row["ad_id"], ad_name=row["ad"], final_url=row["final_url"], content=row.get("content", ""),
+                impressions=row["impressions"],
                 clicks=row["clicks"], cost=row["cost"], conversions=row["conversions"], currency=row["currency"],
                 extra=row["extra"],
             )

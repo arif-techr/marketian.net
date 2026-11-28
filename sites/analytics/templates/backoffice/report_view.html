@@ -42,7 +42,7 @@
           <thead><tr>{% for column in columns %}<th{% if column.number %} class="num"{% endif %}>{{ column.label }}</th>{% endfor %}</tr></thead>
           <tbody>
             {% for row in rows %}
-              <tr>{% for cell in row %}<td{% if cell.number %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
+              <tr>{% for cell in row %}<td{% if cell.number %} class="num"{% elif cell.long %} class="long-text"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
             {% endfor %}
           </tbody>
           <tfoot><tr>{% for cell in totals %}<td{% if cell.number %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr></tfoot>

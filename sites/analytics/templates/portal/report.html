@@ -52,7 +52,7 @@
             {% for row in rows %}
               <tr>
                 {% for cell in row %}
-                  <td{% if cell.number %} class="num"{% endif %}>{% if cell.link %}<a class="cell-link" href="{{ cell.link }}" target="_blank" rel="noopener noreferrer nofollow" hx-boost="false">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}{% if cell.unit %} <span class="unit">{{ cell.unit }}</span>{% endif %}</td>
+                  <td{% if cell.number %} class="num"{% elif cell.long %} class="long-text"{% endif %}>{% if cell.link %}<a class="cell-link" href="{{ cell.link }}" target="_blank" rel="noopener noreferrer nofollow" hx-boost="false">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}{% if cell.unit %} <span class="unit">{{ cell.unit }}</span>{% endif %}</td>
                 {% endfor %}
               </tr>
             {% endfor %}

@@ -30,6 +30,8 @@ COLUMNS = {
         Column("campaign", "Campaign", DIMENSION, EVERY_LEVEL),
         Column("ad_group", "Ad group / ad set", DIMENSION, (Report.AD_GROUP, Report.AD)),
         Column("ad", "Ad", DIMENSION, (Report.AD,)),
+        # The ad's own text (headlines, descriptions). Only an ad-level file or feed carries it.
+        Column("content", "Content", DIMENSION, (Report.AD,)),
         Column("final_url", "Link", DIMENSION, (Report.AD,)),
         Column("placement", "Placement", DIMENSION, (Report.PLACEMENT,)),
         Column("impressions", "Impressions", METRIC, EVERY_LEVEL),

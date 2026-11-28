@@ -92,6 +92,7 @@ class IngestTests(TestCase):
             "rows": [
                 {"day": day, "campaign_id": "11", "campaign": "PB | Search | Fans", "ad_group_id": "21", "ad_group": "Ceiling fans",
                  "ad_id": "31", "ad": "RESPONSIVE_SEARCH_AD 31", "final_url": "https://example.com/fans",
+                 "content": "Headline: Quiet fans | 5 year warranty\nDescription: Order today",
                  "impressions": 1000, "clicks": "40", "cost_micros": 12340000, "conversions": 2.5},
                 {"day": day, "campaign_id": "12", "campaign": "PB | Performance Max", "impressions": 500, "clicks": 5, "cost_micros": 1500000},
             ],
@@ -112,6 +113,8 @@ class IngestTests(TestCase):
         row = MetricRow.objects.get(ad_id="31")
         self.assertEqual((row.campaign.name, row.ad_group_name, row.final_url, row.impressions, row.clicks, row.cost, row.conversions, row.currency),
                          ("PB | Search | Fans", "Ceiling fans", "https://example.com/fans", 1000, 40, Decimal("12.3400"), Decimal("2.5000"), "USD"))
+        self.assertEqual(row.content, "Headline: Quiet fans | 5 year warranty\nDescription: Order today")
+        self.assertEqual(MetricRow.objects.get(ad_id="").content, "")  # a campaign without ordinary ads has no ad text
         self.assertEqual(PlacementRow.objects.get().cost, Decimal("0.9000"))
         self.assertEqual(Campaign.objects.filter(source=self.source).count(), 2)
         self.source.refresh_from_db()

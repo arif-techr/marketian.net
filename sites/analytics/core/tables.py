@@ -26,12 +26,16 @@ GROUP_BY = {
     "campaign": ("campaign_id",),
     "ad_group": ("campaign_id", "ad_group_id"),
     "ad": ("campaign_id", "ad_group_id", "ad_id"),
+    "content": ("campaign_id", "ad_group_id", "ad_id"),
     "final_url": ("final_url",),
     "placement": ("placement",),
 }
 # The name shown for a dimension that is grouped by id, and what to show when it has no name
 # (a Google ad often has only its id).
-NAMES = {"campaign": ("campaign__name", None), "ad_group": ("ad_group_name", "ad_group_id"), "ad": ("ad_name", "ad_id")}
+NAMES = {
+    "campaign": ("campaign__name", None), "ad_group": ("ad_group_name", "ad_group_id"), "ad": ("ad_name", "ad_id"),
+    "content": ("content", None),
+}
 SUMS = ("impressions", "clicks", "cost", "conversions")
 MONEY = ("cost", "cpc")
 

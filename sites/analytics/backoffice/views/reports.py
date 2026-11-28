@@ -84,7 +84,10 @@ def report_view(request, report_id):
         {"label": column.label + (f" ({table.currency})" if column.key in money and table.currency else ""), "number": column.kind == METRIC}
         for column in table.columns
     ]
-    rows = [[{"text": shown(column.key, row[column.key]), "number": column.kind == METRIC} for column in table.columns] for row in table.rows]
+    rows = [
+        [{"text": shown(column.key, row[column.key]), "number": column.kind == METRIC, "long": column.key == "content"} for column in table.columns]
+        for row in table.rows
+    ]
     totals = [
         {"text": shown(column.key, table.totals[column.key]) if column.key in table.totals else "", "number": column.kind == METRIC}
         for column in table.columns

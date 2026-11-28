@@ -119,6 +119,8 @@ class MetricRow(models.Model):
     ad_id = models.CharField(max_length=200, blank=True)
     ad_name = models.CharField(max_length=500, blank=True)
     final_url = models.CharField(max_length=2000, blank=True)
+    # What the ad shows: its headlines, descriptions and the like, one kind per line.
+    content = models.TextField(blank=True)
     impressions = models.PositiveBigIntegerField(default=0)
     clicks = models.PositiveBigIntegerField(default=0)
     cost = models.DecimalField(max_digits=14, decimal_places=4, default=0)

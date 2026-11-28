@@ -172,7 +172,7 @@ SHOWN = {"impressions": whole, "clicks": whole, "ctr": percent, "cost": money, "
 def cell(column, value, currency):
     """One table cell of the report page: its text, whether it is a number, the currency code
     to put beside it, and for a link the address (only a real web address becomes a link)."""
-    shown = {"text": NOTHING, "number": column.kind != DIMENSION, "unit": "", "link": ""}
+    shown = {"text": NOTHING, "number": column.kind != DIMENSION, "unit": "", "link": "", "long": column.key == "content"}
     if value is None or value == "":
         return shown
     if column.kind != DIMENSION:

@@ -22,7 +22,7 @@ class ColumnTests(SimpleTestCase):
     def test_the_catalogue(self):
         self.assertEqual(
             list(COLUMNS),
-            ["day", "campaign", "ad_group", "ad", "final_url", "placement", "impressions", "clicks", "ctr", "cost", "cpc", "conversions"],
+            ["day", "campaign", "ad_group", "ad", "content", "final_url", "placement", "impressions", "clicks", "ctr", "cost", "cpc", "conversions"],
         )
         for key, column in COLUMNS.items():
             self.assertEqual(column.key, key)
@@ -37,7 +37,7 @@ class ColumnTests(SimpleTestCase):
         self.assertEqual(for_level("ad_group"), ["day", "campaign", "ad_group", "impressions", "clicks", "ctr", "cost", "cpc", "conversions"])
         self.assertEqual(
             for_level("ad"),
-            ["day", "campaign", "ad_group", "ad", "final_url", "impressions", "clicks", "ctr", "cost", "cpc", "conversions"],
+            ["day", "campaign", "ad_group", "ad", "content", "final_url", "impressions", "clicks", "ctr", "cost", "cpc", "conversions"],
         )
         # Placement rows carry no conversions.
         self.assertEqual(for_level("placement"), ["day", "campaign", "placement", "impressions", "clicks", "ctr", "cost", "cpc"])

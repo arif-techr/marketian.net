@@ -10,7 +10,7 @@ from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.utils import dateformat, timezone
 
-from core.models import ClientUser, DataSource, Report, ReportAccess, Service
+from core.models import ClientUser, DataSource, MetricRow, Report, ReportAccess, Service
 from core.tests import factories as make
 
 User = get_user_model()
@@ -878,3 +878,37 @@ class CsvDownloadTests(PortalCase):
 
     def test_a_post_is_refused(self):
         self.assertEqual(self.client.post("/reports/acme-campaigns/download.csv").status_code, 405)
+
+
+@two_hosts
+class AdContentTests(PortalCase):
+    """The Content column: an ad's own text, shown only where the owner shared it."""
+
+    TEXT = "Headline: Quiet ceiling fans | 5 year warranty\nDescription: =Order online today"
+
+    def setUp(self):
+        super().setUp()
+        MetricRow.objects.filter(campaign=self.fan).update(ad_id="31", ad_name="Fan ad", content=self.TEXT)
+        self.with_content = make.report(self.ssg, ["campaign", "content", "impressions"], level="ad", slug="ssg-ads")
+        self.sign_in()
+
+    def test_the_page_shows_the_content_as_lines(self):
+        page = self.client.get("/reports/ssg-ads/").content.decode()
+        self.assertIn('<td class="long-text">Headline: Quiet ceiling fans | 5 year warranty\nDescription: =Order online today</td>', page)
+        self.assertIn(">Content<", page)
+
+    def test_the_download_has_it_in_one_cell(self):
+        rows = self.csv_rows(self.client.get("/reports/ssg-ads/download.csv"))
+        self.assertEqual(rows[0], ["Campaign", "Content", "Impressions"])
+        self.assertEqual(rows[1][1], self.TEXT)
+
+    def test_a_report_without_the_column_never_carries_the_text(self):
+        make.report(self.ssg, ["campaign", "ad", "impressions"], level="ad", slug="ssg-ads-plain")
+        for address in ("/reports/ssg-ads-plain/", "/reports/ssg-ads-plain/download.csv", "/reports/ssg-campaigns/", "/"):
+            self.assertNotIn(b"Quiet ceiling fans", self.client.get(address).content, address)
+
+    def test_the_other_company_cannot_open_it(self):
+        self.client.post("/logout/")
+        self.sign_in("bob@acme.example")
+        for address in ("/reports/ssg-ads/", "/reports/ssg-ads/download.csv"):
+            self.assertEqual(self.client.get(address).status_code, 404)
