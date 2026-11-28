@@ -18,4 +18,6 @@ include:
   - sites/metadata/docker-compose.yml
   - sites/links/docker-compose.yml    # links.marketian.net: short links + bio pages
   - sites/wa/docker-compose.yml       # wa.marketian.net: WhatsApp broadcaster
+  # admin.marketian.net + analytics.marketian.net. First time on the server: scripts/go-live-analytics.sh
+  - sites/analytics/docker-compose.yml
   # - sites/qr/docker-compose.yml

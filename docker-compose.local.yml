@@ -12,4 +12,3 @@ include:
   - docker-compose.yml
   - sites/tracking/docker-compose.yml
   - sites/sms/docker-compose.yml
-  - sites/analytics/docker-compose.yml  # admin.localhost + analytics.localhost
