@@ -70,58 +70,14 @@ admin.marketian.net, analytics.marketian.net {
 # 	reverse_proxy qr:80
 # }
 
-# --- Other projects on this server ------------------------------------------------
-# The two blocks below belong to projects that live outside this repo and share this proxy:
-# ainiloy.com (/opt/portfolio) and the SMS panel at sms.marketian.net (/opt/mzsms). Their own
-# deploy scripts write these blocks into this file on the server, between the BEGIN and END
-# lines. They are kept here too, so a `git pull` on the server never takes those sites offline.
-# If `git pull` refuses because this file changed on the server, copy the server's blocks here
+# --- Another project on this server ------------------------------------------------
+# The block below belongs to a project that lives outside this repo and shares this proxy: the
+# SMS panel at sms.marketian.net (/opt/mzsms). Its own deploy script writes the block into this
+# file on the server, between the BEGIN and END lines. It is kept here too, so a `git pull` on
+# the server never takes that site offline. (ainiloy.com was here as well until 28 Nov 2026,
+# when it moved to another host.)
+# If `git pull` refuses because this file changed on the server, copy the server's block here
 # first, commit, and pull again. Never `git checkout` this file on the server without checking.
-
-# BEGIN portfolio (managed by /opt/portfolio/deploy/scripts/link-shared-caddy.sh)
-# Portfolio site blocks. Used as-is by the standalone Caddy, and can be imported unchanged by another
-# Caddy that has joined the `portfolio-edge` Docker network (see DEPLOY.md, "Shared mode").
-# SITE_DOMAIN and API_DOMAIN are read from that Caddy's environment; or replace them with the real domains.
-
-(portfolio_headers) {
-	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-		-Server
-		-X-Powered-By
-	}
-}
-
-# Public site (Nuxt)
-ainiloy.com {
-	import portfolio_headers
-	header X-Frame-Options "SAMEORIGIN"
-	encode zstd gzip
-	reverse_proxy portfolio-web:3000
-}
-
-www.ainiloy.com {
-	redir https://ainiloy.com{uri} permanent
-}
-
-# API + admin CMS (Laravel)
-api.ainiloy.com {
-	import portfolio_headers
-	encode zstd gzip
-	# WordPress export uploads (the app caps them at 256 MB).
-	request_body {
-		max_size 260MB
-	}
-	reverse_proxy portfolio-api:8080 {
-		transport http {
-			read_timeout 300s
-			write_timeout 300s
-		}
-	}
-}
-# END portfolio
 
 # BEGIN mzsms (MZ SMS panel, /opt/mzsms; Compose project "smsflow", web joined to web-proxy as mzsms-web)
 sms.marketian.net {

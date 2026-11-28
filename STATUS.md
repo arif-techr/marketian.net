@@ -20,7 +20,7 @@ make a new key and add it in hPanel → VPS → SSH keys (keys are per PC; never
 
 Two other projects run on the same VPS and use this repo's proxy (they join the `web-proxy` network):
 
-- **ainiloy.com** (+ `api.ainiloy.com`): `/opt/portfolio`, Compose project `portfolio`.
+- **ainiloy.com** was here (`/opt/portfolio`) until 28 Nov, when it moved to another host; its proxy block is gone.
 - **sms.marketian.net is live** from `/opt/mzsms` (Compose project `smsflow`, the hivesms-lab code), not from
   `sites/sms` in this repo. Its admin: `https://sms.marketian.net/admin`.
 
