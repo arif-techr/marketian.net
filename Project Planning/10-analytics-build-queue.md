@@ -179,7 +179,7 @@ the dashboard headline; an inactive user cannot sign in; unshared report → 404
 lockout after 5 wrong passwords; forced password change; password change needs the current password;
 signed-out access to any page redirects to `/login/`; no page contains "Register" or "Sign up".
 
-### ⬜ Task 7: Google Ads script feed
+### ✅ Task 7: Google Ads script feed
 
 `POST /ingest/google-ads/` on the admin host: `Authorization: Bearer <token>`; body
 `{"account_id", "currency", "rows": [...], "placements": [...]}`; token checked against

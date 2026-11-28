@@ -1,0 +1,76 @@
+{% extends "backoffice/base.html" %}
+{# The Google Ads feed of one data source: make its key, copy the script (views/feeds.py). #}
+{% block title %}Automatic updates · {{ source.label }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumb"><a href="{% url 'sources' %}">Data sources</a></p>
+      <h1>Automatic updates: {{ source.label }}</h1>
+      <p class="sub">A small script inside your Google Ads account sends its numbers here every hour.</p>
+    </div>
+    <div class="actions"><a class="btn" href="{% url 'source_edit' source.pk %}">Edit data source</a></div>
+  </div>
+
+  {% if not fits %}
+    <section class="card narrow">
+      <p class="notice warn">This data source is set to {{ source.get_platform_display }} with “{{ source.get_method_display }}”.
+        Automatic updates by script are for Google Ads only.</p>
+      <p>To use them here, <a href="{% url 'source_edit' source.pk %}">edit the data source</a> and choose Google Ads and “Google Ads script”.</p>
+    </section>
+  {% else %}
+    {% if local_only %}
+      <p class="notice warn">This site is running on your own computer ({{ host }}). Google runs the script on its own
+        servers, and they can't reach a computer at home or in the office. The script will work once Marketian Admin is on the
+        live server; until then use “CSV upload”.</p>
+    {% endif %}
+
+    {% if script %}
+      <section class="card">
+        <h2>1. Copy this script</h2>
+        <p class="notice warn">It contains the key of this feed, shown only now. Copy the script before you leave this page.
+          Anyone who has the key can send numbers into this data source, so don't share it.</p>
+        <textarea class="code" id="feed-script" rows="18" readonly spellcheck="false">{{ script }}</textarea>
+        <div class="actions">
+          <button class="btn btn-primary" type="button"
+                  onclick="navigator.clipboard.writeText(document.getElementById('feed-script').value).then(() => { this.textContent = 'Copied'; })">Copy the script</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>2. Paste it in Google Ads</h2>
+        <ol class="steps">
+          <li>Open Google Ads, account <strong>{{ source.account_id }}</strong> (or the manager account above it).</li>
+          <li>Go to <strong>Tools → Bulk actions → Scripts</strong> and click the <strong>+</strong> button, “New script”.</li>
+          <li>Delete what is in the editor and paste the script.</li>
+          <li>Click <strong>Authorize</strong> and confirm. The script only reads your numbers; it changes nothing.</li>
+          <li>Click <strong>Preview</strong>. The log under the editor should show a line for each day ending in “answer 200”.</li>
+          <li>Save, then set <strong>Frequency</strong> to <strong>Hourly</strong>.</li>
+        </ol>
+        <p class="muted">Then come back to <a href="{% url 'sources' %}">Data sources</a>: “Last updated” shows when numbers last arrived,
+          and the new campaigns wait under <a href="{% url 'campaigns' %}?source={{ source.pk }}">Campaigns</a>.</p>
+      </section>
+    {% else %}
+      <section class="card narrow">
+        {% if has_key %}
+          <h2>This feed has a key</h2>
+          <p>{% if source.last_sync_at %}Numbers last arrived on {{ source.last_sync_at|date:"j M Y, H:i" }}.{% else %}No numbers have arrived yet.{% endif %}
+            {{ campaign_count }} campaign{{ campaign_count|pluralize }} so far.</p>
+          {% if source.last_error %}<p class="notice error">The last post was refused: {{ source.last_error }}</p>{% endif %}
+          <p class="muted">The key is never shown again. If you lost the script, or the key may have leaked, make a new key: the
+            script in Google Ads then stops working until you paste the new one.</p>
+          <form method="post" class="form">
+            {% csrf_token %}
+            <label class="check"><input type="checkbox" required> I understand the old script stops working</label>
+            <div class="actions"><button class="btn btn-primary" type="submit">Make a new key and script</button></div>
+          </form>
+        {% else %}
+          <h2>Set up the feed</h2>
+          <p>Make the key for this ad account. You then get a script, with the key already in it, to paste into Google Ads.</p>
+          <form method="post" class="form">
+            {% csrf_token %}
+            <div class="actions"><button class="btn btn-primary" type="submit">Make the key and script</button></div>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
+  {% endif %}
+{% endblock %}

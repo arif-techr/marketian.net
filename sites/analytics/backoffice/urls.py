@@ -52,6 +52,10 @@ urlpatterns = [
     path("data-sources/", views.source_list, name="sources"),
     path("data-sources/add/", views.source_edit, name="source_add"),
     path("data-sources/<int:source_id>/edit/", views.source_edit, name="source_edit"),
+    path("data-sources/<int:source_id>/feed/", views.source_feed, name="source_feed"),
+    # Where the Google Ads script posts. Opened by the feed's key, not by a staff sign-in, and
+    # without a name: every named page here is staff only (the tests check them all).
+    path("ingest/google-ads/", views.google_ads_ingest),
 
     path("uploads/", views.upload_list, name="uploads"),
     path("uploads/add/", views.upload_add, name="upload_add"),

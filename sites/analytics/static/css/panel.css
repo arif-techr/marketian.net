@@ -239,3 +239,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-sof
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
 }
+
+/* A script to copy (Data sources > Automatic updates) and the steps under it. */
+textarea.code { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; overflow: auto; resize: vertical; }
+ol.steps { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; }

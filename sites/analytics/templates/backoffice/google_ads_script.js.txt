@@ -1,0 +1,163 @@
+/**
+ * Marketian Analytics: Google Ads feed.
+ *
+ * Sends this account's numbers of the last {{ days }} days to Marketian Analytics: campaign,
+ * ad group, ad, link, impressions, clicks, cost, conversions, and the placements.
+ * It only reads. It never changes a campaign or a budget.
+ *
+ * Paste it in Google Ads: Tools > Bulk actions > Scripts > +, then Authorize, Preview,
+ * and set the frequency to Hourly.
+ *
+ * In a manager account: paste it once in the manager account and add one line to ACCOUNTS
+ * for every ad account (each ad account has its own data source and key in Marketian Admin).
+ */
+
+var ENDPOINT = {{ endpoint|safe }};
+
+// "Google Ads account id": "the key of its data source". Keep the keys secret.
+var ACCOUNTS = {
+  {{ account_id|safe }}: {{ key|safe }}
+};
+
+var DAYS = {{ days }};
+var MAX_PLACEMENTS_PER_DAY = 500;
+
+function main() {
+  var accounts = null;
+  try {
+    if (typeof AdsManagerApp !== 'undefined') {
+      accounts = AdsManagerApp.accounts().withIds(Object.keys(ACCOUNTS)).get();
+    }
+  } catch (notAManagerAccount) {
+    accounts = null;
+  }
+
+  if (accounts === null) {
+    sendAccount();
+    return;
+  }
+  while (accounts.hasNext()) {
+    AdsManagerApp.select(accounts.next());
+    sendAccount();
+  }
+}
+
+function sendAccount() {
+  var account = AdsApp.currentAccount();
+  var id = account.getCustomerId();
+  var key = ACCOUNTS[id];
+  if (!key) {
+    Logger.log('No key for account ' + id + ' in ACCOUNTS: skipped.');
+    return;
+  }
+  var zone = account.getTimeZone();
+  var now = new Date().getTime();
+  for (var back = 0; back < DAYS; back++) {
+    var day = Utilities.formatDate(new Date(now - back * 24 * 60 * 60 * 1000), zone, 'yyyy-MM-dd');
+    post(key, {
+      account_id: id,
+      currency: account.getCurrencyCode(),
+      days: [day],
+      rows: adRows(day),
+      placements: placementRows(day)
+    });
+  }
+}
+
+function adRows(day) {
+  var rows = [];
+  var withAds = {};
+  var found = AdsApp.search(
+    'SELECT campaign.id, campaign.name, ad_group.id, ad_group.name, ad_group_ad.ad.id, ' +
+    'ad_group_ad.ad.name, ad_group_ad.ad.type, ad_group_ad.ad.final_urls, ' +
+    'metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions ' +
+    'FROM ad_group_ad ' +
+    "WHERE segments.date = '" + day + "' AND metrics.impressions > 0");
+  while (found.hasNext()) {
+    var row = found.next();
+    var ad = row.adGroupAd.ad;
+    withAds[row.campaign.id] = true;
+    rows.push({
+      day: day,
+      campaign_id: String(row.campaign.id),
+      campaign: row.campaign.name,
+      ad_group_id: String(row.adGroup.id),
+      ad_group: row.adGroup.name,
+      ad_id: String(ad.id),
+      ad: ad.name || ((ad.type || 'Ad') + ' ' + ad.id),
+      final_url: (ad.finalUrls && ad.finalUrls.length) ? ad.finalUrls[0] : '',
+      impressions: Number(row.metrics.impressions),
+      clicks: Number(row.metrics.clicks),
+      cost_micros: Number(row.metrics.costMicros),
+      conversions: Number(row.metrics.conversions || 0)
+    });
+  }
+
+  // Campaigns without ordinary ads (Performance Max and the like) are sent as one row each.
+  var campaigns = AdsApp.search(
+    'SELECT campaign.id, campaign.name, metrics.impressions, metrics.clicks, ' +
+    'metrics.cost_micros, metrics.conversions ' +
+    'FROM campaign ' +
+    "WHERE segments.date = '" + day + "' AND metrics.impressions > 0");
+  while (campaigns.hasNext()) {
+    var total = campaigns.next();
+    if (withAds[total.campaign.id]) {
+      continue;
+    }
+    rows.push({
+      day: day,
+      campaign_id: String(total.campaign.id),
+      campaign: total.campaign.name,
+      impressions: Number(total.metrics.impressions),
+      clicks: Number(total.metrics.clicks),
+      cost_micros: Number(total.metrics.costMicros),
+      conversions: Number(total.metrics.conversions || 0)
+    });
+  }
+  return rows;
+}
+
+function placementRows(day) {
+  var rows = [];
+  try {
+    var found = AdsApp.search(
+      'SELECT campaign.id, campaign.name, group_placement_view.display_name, ' +
+      'group_placement_view.placement, metrics.impressions, metrics.clicks, metrics.cost_micros ' +
+      'FROM group_placement_view ' +
+      "WHERE segments.date = '" + day + "' AND metrics.impressions > 0 " +
+      'ORDER BY metrics.impressions DESC LIMIT ' + MAX_PLACEMENTS_PER_DAY);
+    while (found.hasNext()) {
+      var row = found.next();
+      var view = row.groupPlacementView;
+      rows.push({
+        day: day,
+        campaign_id: String(row.campaign.id),
+        campaign: row.campaign.name,
+        placement: view.displayName || view.placement || 'Unknown',
+        impressions: Number(row.metrics.impressions),
+        clicks: Number(row.metrics.clicks),
+        cost_micros: Number(row.metrics.costMicros)
+      });
+    }
+  } catch (problem) {
+    Logger.log('Placements of ' + day + ' were left out: ' + problem);
+  }
+  return rows;
+}
+
+function post(key, body) {
+  var response = UrlFetchApp.fetch(ENDPOINT, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + key },
+    payload: JSON.stringify(body),
+    muteHttpExceptions: true
+  });
+  var code = response.getResponseCode();
+  Logger.log(body.days[0] + ': ' + body.rows.length + ' rows, ' + body.placements.length +
+             ' placements sent, answer ' + code + ' ' + response.getContentText());
+  if (code !== 200) {
+    throw new Error('Marketian Analytics did not accept ' + body.days[0] + ' (answer ' + code + '): ' +
+                    response.getContentText());
+  }
+}

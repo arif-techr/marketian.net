@@ -24,6 +24,8 @@
                 <td>{% include "backoffice/_source_state.html" %}</td>
                 <td class="num">
                   {% if source.method == "upload" %}<a class="btn btn-small" href="{% url 'upload_add' %}?source={{ source.pk }}">Upload a file</a>{% endif %}
+                  {% if source.method == "script" %}<a class="btn btn-small" href="{% url 'source_feed' source.pk %}">{% if source.token_hash %}Automatic updates{% else %}Set up automatic updates{% endif %}</a>{% endif %}
+                  {% if source.method == "api" %}<span class="tag">Not available yet</span>{% endif %}
                   <a class="btn btn-small" href="{% url 'source_edit' source.pk %}">Edit</a>
                 </td>
               </tr>

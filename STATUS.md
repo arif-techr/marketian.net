@@ -113,10 +113,15 @@ New site `sites/analytics`, one Django project answering two addresses: `admin.`
 account + `ADMIN_EMAILS`) and `analytics.` (clients, logins the owner creates; no sign-up). Design:
 `Project Planning/09-analytics-design.md`; build plan and progress: `10-analytics-build-queue.md`.
 
-- **Done (tasks 1-6):** companies, services, data sources, CSV upload (Google Ads and Meta exports), campaigns
+- **Done (tasks 1-7):** companies, services, data sources, CSV upload (Google Ads and Meta exports), campaigns
   with the three ways of assigning (by ad account / naming rule / by hand), reports with chosen columns,
-  client users; the client portal (login, dashboard, report pages, CSV download, profile). 328 tests.
-- **Not built yet (tasks 7-9):** the Google Ads script feed, the Meta Marketing API feed, the site README.
+  client users; the client portal (login, dashboard, report pages, CSV download, profile); the Google Ads
+  feed (Data sources → Automatic updates: makes a key and the script to paste into Google Ads, which posts
+  the last 7 days hourly to `/ingest/google-ads/`). 344 tests.
+- **The Google Ads feed needs the live server:** Google runs the script on its own servers, which can't reach
+  `admin.localhost`. It has only been tried with the script run against stand-ins and its post sent to the
+  local site, never in a real Google Ads account.
+- **Not built yet (tasks 8-9):** the Meta Marketing API feed, the site README.
 - **Try it on a PC:** `scripts/local-up.sh you@example.com`, then
   `docker compose -f docker-compose.local.yml exec analytics python manage.py seed_demo_analytics`
   (prints two client logins) → http://admin.localhost and http://analytics.localhost.
