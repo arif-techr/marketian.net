@@ -75,6 +75,9 @@ class DataSource(models.Model):
     secret_encrypted = models.TextField(blank=True)
     last_sync_at = models.DateTimeField(null=True, blank=True)
     last_error = models.TextField(blank=True)
+    # The oldest day the Google Ads script has sent as history, days without numbers included.
+    # The script goes on from here, so the whole history arrives over several runs.
+    history_through = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ["platform", "label"]

@@ -109,5 +109,10 @@ def google_ads_ingest(request):
 
     # save() marks the time when rows arrive; a post with none is still a good run.
     source.last_sync_at, source.last_error = timezone.now(), ""
-    source.save(update_fields=["last_sync_at", "last_error"])
-    return answer(200, rows=stored_rows, placements=stored_placements)
+    # A history post says how far back the script has come, also when those days were empty.
+    if data.get("history") is True and days and (source.history_through is None or days[0] < source.history_through):
+        source.history_through = days[0]
+    source.save(update_fields=["last_sync_at", "last_error", "history_through"])
+    # The one thing told back: where the history stands, so the next run goes on from there.
+    through = source.history_through.isoformat() if source.history_through else None
+    return answer(200, rows=stored_rows, placements=stored_placements, history_through=through)

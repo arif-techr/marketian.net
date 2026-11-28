@@ -45,6 +45,8 @@
           <li>Click <strong>Preview</strong>. The log under the editor should show a line for each day ending in “answer 200”.</li>
           <li>Save, then set <strong>Frequency</strong> to <strong>Hourly</strong>.</li>
         </ol>
+        <p class="muted">Each run sends the last 7 days, and also about 20 more weeks of the account's history, going back in time.
+          So the whole history arrives over the first hours, without you doing anything. History comes without placements.</p>
         <p class="muted">Then come back to <a href="{% url 'sources' %}">Data sources</a>: “Last updated” shows when numbers last arrived,
           and the new campaigns wait under <a href="{% url 'campaigns' %}?source={{ source.pk }}">Campaigns</a>.</p>
       </section>
@@ -53,7 +55,8 @@
         {% if has_key %}
           <h2>This feed has a key</h2>
           <p>{% if source.last_sync_at %}Numbers last arrived on {{ source.last_sync_at|date:"j M Y, H:i" }}.{% else %}No numbers have arrived yet.{% endif %}
-            {{ campaign_count }} campaign{{ campaign_count|pluralize }} so far.</p>
+            {{ campaign_count }} campaign{{ campaign_count|pluralize }} so far.
+            {% if source.history_through %}History has arrived back to {{ source.history_through|date:"j M Y" }}.{% endif %}</p>
           {% if source.last_error %}<p class="notice error">The last post was refused: {{ source.last_error }}</p>{% endif %}
           <p class="muted">The key is never shown again. If you lost the script, or the key may have leaked, make a new key: the
             script in Google Ads then stops working until you paste the new one.</p>

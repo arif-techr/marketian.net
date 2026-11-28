@@ -109,7 +109,7 @@ class IngestTests(TestCase):
     def test_a_post_stores_rows_campaigns_and_placements(self):
         response = self.send()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"ok": True, "rows": 2, "placements": 1})
+        self.assertEqual(response.json(), {"ok": True, "rows": 2, "placements": 1, "history_through": None})
         row = MetricRow.objects.get(ad_id="31")
         self.assertEqual((row.campaign.name, row.ad_group_name, row.final_url, row.impressions, row.clicks, row.cost, row.conversions, row.currency),
                          ("PB | Search | Fans", "Ceiling fans", "https://example.com/fans", 1000, 40, Decimal("12.3400"), Decimal("2.5000"), "USD"))
@@ -142,6 +142,25 @@ class IngestTests(TestCase):
         self.send(self.body(days=[earlier], placements=[], rows=[{"day": earlier, "campaign_id": "11", "campaign": "PB", "impressions": 7}]))
         self.send(self.body(rows=[], placements=[]))
         self.assertEqual([row.impressions for row in MetricRow.objects.all()], [7])
+
+    def test_history_posts_move_the_mark_back_and_every_answer_says_where_it_stands(self):
+        week = [(self.today - timedelta(days=back)).isoformat() for back in range(20, 13, -1)]
+        rows = [{"day": week[2], "campaign_id": "11", "campaign": "PB | Search | Fans", "impressions": 70, "clicks": 2, "cost_micros": 500000}]
+        answer = self.send(self.body(history=True, days=week, rows=rows, placements=[])).json()
+        self.assertEqual(answer["history_through"], week[0])
+        self.assertEqual(MetricRow.objects.get().impressions, 70)
+
+        # An older week without any numbers still moves the mark: the script must not ask for it again.
+        older = [(self.today - timedelta(days=back)).isoformat() for back in range(27, 20, -1)]
+        self.assertEqual(self.send(self.body(history=True, days=older, rows=[], placements=[])).json()["history_through"], older[0])
+        # A newer week, or a post that isn't history, leaves it where it is.
+        self.assertEqual(self.send(self.body(history=True, days=week, rows=rows, placements=[])).json()["history_through"], older[0])
+        self.assertEqual(self.send().json()["history_through"], older[0])
+        self.assertEqual(self.send(self.body(history="yes", days=[(self.today - timedelta(days=90)).isoformat()], rows=[], placements=[])).json()["history_through"], older[0])
+        self.source.refresh_from_db()
+        self.assertEqual(self.source.history_through.isoformat(), older[0])
+        # The week of history and today's rows are both there, counted once.
+        self.assertEqual(sum(row.impressions for row in MetricRow.objects.all()), 70 + 1500)
 
     def test_new_campaigns_are_assigned_by_the_rules(self):
         service = factories.service("PixelBoost")

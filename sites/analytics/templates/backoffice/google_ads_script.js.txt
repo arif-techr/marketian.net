@@ -1,8 +1,14 @@
 /**
  * Marketian Analytics: Google Ads feed.
  *
- * Sends this account's numbers of the last {{ days }} days to Marketian Analytics: campaign,
- * ad group, ad, link, impressions, clicks, cost, conversions, and the placements.
+ * Sends this account's numbers to Marketian Analytics: campaign, ad group, ad, its text and
+ * link, impressions, clicks, cost, conversions, and the placements.
+ *
+ * Every run sends the last {{ days }} days again (Google revises recent days). Every run also sends
+ * a piece of the account's history, going back in time, until the first day the account ever
+ * had impressions is reached. So after some hours the whole history is there, and from then on
+ * only the recent days are sent. History comes without placements.
+ *
  * It only reads. It never changes a campaign or a budget.
  *
  * Paste it in Google Ads: Tools > Bulk actions > Scripts > +, then Authorize, Preview,
@@ -21,6 +27,13 @@ var ACCOUNTS = {
 
 var DAYS = {{ days }};
 var MAX_PLACEMENTS_PER_DAY = 500;
+
+// History: how far back to go ('' = to the account's first day with impressions, or give a day
+// like '2024-01-01'), and how much of it one run sends. false switches history off.
+var SEND_HISTORY = true;
+var HISTORY_START = '';
+var HISTORY_DAYS_PER_POST = 7;
+var HISTORY_POSTS_PER_RUN = 20;
 
 function main() {
   var accounts = null;
@@ -52,16 +65,75 @@ function sendAccount() {
   }
   var zone = account.getTimeZone();
   var now = new Date().getTime();
+  var answer = {};
+  var day = '';
   for (var back = 0; back < DAYS; back++) {
-    var day = Utilities.formatDate(new Date(now - back * 24 * 60 * 60 * 1000), zone, 'yyyy-MM-dd');
-    post(key, {
+    day = Utilities.formatDate(new Date(now - back * 24 * 60 * 60 * 1000), zone, 'yyyy-MM-dd');
+    answer = post(key, {
       account_id: id,
       currency: account.getCurrencyCode(),
       days: [day],
-      rows: adRows(day),
+      rows: adRows(day, day),
       placements: placementRows(day)
     });
   }
+  if (SEND_HISTORY) {
+    sendHistory(account, key, day, answer.history_through);
+  }
+}
+
+// 'yyyy-MM-dd' plus or minus some days, as 'yyyy-MM-dd'.
+function shiftDay(day, by) {
+  var parts = day.split('-');
+  var moved = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + by));
+  return moved.toISOString().slice(0, 10);
+}
+
+function daysBetween(first, last) {
+  var days = [];
+  for (var day = first; day <= last; day = shiftDay(day, 1)) {
+    days.push(day);
+  }
+  return days;
+}
+
+// The first day this account had impressions, or '' when Google will not say.
+function firstDayWithImpressions(today) {
+  try {
+    var found = AdsApp.search(
+      'SELECT segments.date, metrics.impressions FROM customer ' +
+      "WHERE segments.date BETWEEN '2005-01-01' AND '" + today + "' AND metrics.impressions > 0 " +
+      'ORDER BY segments.date ASC LIMIT 1');
+    return found.hasNext() ? found.next().segments.date : '';
+  } catch (problem) {
+    Logger.log('The first day of the account could not be read (' + problem + ').');
+    return '';
+  }
+}
+
+// Sends the days before `oldestSent`, newest first, a week per post. `through` is the oldest
+// day Marketian Analytics already has history for (it says so in every answer), so each run
+// goes on where the last one stopped.
+function sendHistory(account, key, oldestSent, through) {
+  var start = HISTORY_START || firstDayWithImpressions(oldestSent) || shiftDay(oldestSent, -3 * 365);
+  var last = shiftDay(through && through < oldestSent ? through : oldestSent, -1);
+  for (var sent = 0; sent < HISTORY_POSTS_PER_RUN && last >= start; sent++) {
+    var first = shiftDay(last, 1 - HISTORY_DAYS_PER_POST);
+    if (first < start) {
+      first = start;
+    }
+    post(key, {
+      account_id: account.getCustomerId(),
+      currency: account.getCurrencyCode(),
+      history: true,
+      days: daysBetween(first, last),
+      rows: adRows(first, last),
+      placements: []
+    });
+    last = shiftDay(first, -1);
+  }
+  Logger.log(last < start ? 'History is complete, back to ' + start + '.'
+                          : 'History sent back to ' + shiftDay(last, 1) + '; more next run.');
 }
 
 // The ad's own text. Asked for in a first try; if Google refuses one of these fields, the ads
@@ -73,14 +145,14 @@ var AD_TEXT_FIELDS =
   'ad_group_ad.ad.expanded_text_ad.headline_part1, ad_group_ad.ad.expanded_text_ad.headline_part2, ' +
   'ad_group_ad.ad.expanded_text_ad.description, ad_group_ad.ad.image_ad.image_url, ';
 
-function searchAds(day, withText) {
+function searchAds(first, last, withText) {
   return AdsApp.search(
-    'SELECT campaign.id, campaign.name, ad_group.id, ad_group.name, ad_group_ad.ad.id, ' +
+    'SELECT segments.date, campaign.id, campaign.name, ad_group.id, ad_group.name, ad_group_ad.ad.id, ' +
     'ad_group_ad.ad.name, ad_group_ad.ad.type, ad_group_ad.ad.final_urls, ' +
     (withText ? AD_TEXT_FIELDS : '') +
     'metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions ' +
     'FROM ad_group_ad ' +
-    "WHERE segments.date = '" + day + "' AND metrics.impressions > 0");
+    "WHERE segments.date BETWEEN '" + first + "' AND '" + last + "' AND metrics.impressions > 0");
 }
 
 function texts(list) {
@@ -115,23 +187,24 @@ function adContent(ad) {
   return lines.join('\n');
 }
 
-function adRows(day) {
+// One row per ad and day, for the days from `first` to `last` (both included).
+function adRows(first, last) {
   var rows = [];
   var withAds = {};
   var found;
   try {
-    found = searchAds(day, true);
+    found = searchAds(first, last, true);
     found.hasNext();
   } catch (problem) {
     Logger.log('Ad texts were left out (' + problem + ').');
-    found = searchAds(day, false);
+    found = searchAds(first, last, false);
   }
   while (found.hasNext()) {
     var row = found.next();
     var ad = row.adGroupAd.ad;
-    withAds[row.campaign.id] = true;
+    withAds[row.segments.date + ' ' + row.campaign.id] = true;
     rows.push({
-      day: day,
+      day: row.segments.date,
       campaign_id: String(row.campaign.id),
       campaign: row.campaign.name,
       ad_group_id: String(row.adGroup.id),
@@ -149,17 +222,17 @@ function adRows(day) {
 
   // Campaigns without ordinary ads (Performance Max and the like) are sent as one row each.
   var campaigns = AdsApp.search(
-    'SELECT campaign.id, campaign.name, metrics.impressions, metrics.clicks, ' +
+    'SELECT segments.date, campaign.id, campaign.name, metrics.impressions, metrics.clicks, ' +
     'metrics.cost_micros, metrics.conversions ' +
     'FROM campaign ' +
-    "WHERE segments.date = '" + day + "' AND metrics.impressions > 0");
+    "WHERE segments.date BETWEEN '" + first + "' AND '" + last + "' AND metrics.impressions > 0");
   while (campaigns.hasNext()) {
     var total = campaigns.next();
-    if (withAds[total.campaign.id]) {
+    if (withAds[total.segments.date + ' ' + total.campaign.id]) {
       continue;
     }
     rows.push({
-      day: day,
+      day: total.segments.date,
       campaign_id: String(total.campaign.id),
       campaign: total.campaign.name,
       impressions: Number(total.metrics.impressions),
@@ -208,10 +281,16 @@ function post(key, body) {
     muteHttpExceptions: true
   });
   var code = response.getResponseCode();
-  Logger.log(body.days[0] + ': ' + body.rows.length + ' rows, ' + body.placements.length +
+  var days = body.days[0] + (body.days.length > 1 ? ' to ' + body.days[body.days.length - 1] : '');
+  Logger.log(days + ': ' + body.rows.length + ' rows, ' + body.placements.length +
              ' placements sent, answer ' + code + ' ' + response.getContentText());
   if (code !== 200) {
-    throw new Error('Marketian Analytics did not accept ' + body.days[0] + ' (answer ' + code + '): ' +
+    throw new Error('Marketian Analytics did not accept ' + days + ' (answer ' + code + '): ' +
                     response.getContentText());
+  }
+  try {
+    return JSON.parse(response.getContentText());
+  } catch (notJson) {
+    return {};
   }
 }
