@@ -4,7 +4,9 @@
 {% block content %}
   <h1>No access</h1>
   <p class="notice error">{{ user.email|default:user.get_username }} has no access to Marketian Admin.</p>
-  <p class="muted">Only the Marketian team can open these pages. If you are on the team, ask the owner to add
-    your Marketian account's email, then sign in again.</p>
-  <a class="btn btn-primary btn-block" href="{% url 'signout' %}" hx-boost="false">Sign out</a>
+  <p class="muted">Only the Marketian team can open these pages, and only with an email the Marketian account
+    has verified. If you are on the team: check the owner has added your email and that it is verified
+    on your Marketian account, then sign out here and sign in again. Access is decided when you sign in,
+    so reloading this page changes nothing.</p>
+  <a class="btn btn-primary btn-block" href="{% url 'signout' %}" hx-boost="false">Sign out and sign in again</a>
 {% endblock %}
