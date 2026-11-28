@@ -13,14 +13,16 @@ from django.contrib import messages
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
 from django.db.models import Max
-from django.http import HttpResponse, QueryDict
+from django.http import Http404, HttpResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import dateformat, timezone
+from django.utils.cache import add_never_cache_headers
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from core import live
 from core.columns import DIMENSION
 from core.models import DataSource
 from core.tables import build_table, date_range, service_headline
@@ -107,7 +109,8 @@ def page(request, template, context, reports=None):
             "active": bool(here and here.service_id == report.service_id),
         })
     menu = sorted(services.values(), key=lambda entry: entry["title"].casefold())
-    return render(request, template, {"client": user, "company": user.company, "menu": menu, **context})
+    has_live = not user.must_change_password and auth.live_links_for(user).exists()
+    return render(request, template, {"client": user, "company": user.company, "menu": menu, "has_live": has_live, **context})
 
 
 def chosen_range(request, default_days):
@@ -418,3 +421,72 @@ def profile(request):
         "forced": forced, "name": name, "name_error": name_error, "password_errors": password_errors,
         "password_help": "At least 10 characters. Not only numbers, and not a common password.",
     })
+
+
+# --- Live clicks ------------------------------------------------------------------
+
+LIVE_DAYS = 7
+
+
+def clock_text(moment):
+    """When a link was last clicked: the time today, the date and time before that."""
+    if not moment:
+        return ""
+    local = timezone.localtime(moment)
+    return dateformat.format(local, "H:i:s") if local.date() == timezone.localdate() else dateformat.format(local, "j M, H:i")
+
+
+def live_context(user, day_from, day_to):
+    """The rows of the live table for this client: one per live link, with the numbers Links
+    gives at this moment. Only the client's own links are ever asked for."""
+    links = list(auth.live_links_for(user))
+    try:
+        answer = live.fetch([link.slug for link in links], day_from, day_to)
+    except live.Unavailable:
+        return {"rows": [], "totals": {}, "problem": True, "updated": ""}
+    rows, totals = [], {"last_5_minutes": 0, "last_hour": 0, "today": 0, "clicks": 0}
+    for link in links:
+        numbers = answer["links"].get(link.slug)
+        row = {"label": link.label or (numbers or {}).get("title") or link.slug, "address": link.address, "service": link.service.title, "known": bool(numbers)}
+        if numbers:
+            row.update({key: whole(numbers[key]) for key in ("last_5_minutes", "last_hour", "today", "clicks", "unique")})
+            row["last_click"] = clock_text(numbers["last_click_at"])
+            row["paused"] = not numbers["is_active"]
+            for key in totals:
+                totals[key] += numbers[key]
+        rows.append(row)
+    totals = {key: whole(value) for key, value in totals.items()}
+    return {"rows": rows, "totals": totals, "problem": False, "updated": clock_text(answer["now"] or timezone.now())}
+
+
+@auth.client_required
+@require_safe
+def live_clicks(request):
+    """The live page. It is only there for a client who has live links."""
+    user = request.client_user
+    if not auth.live_links_for(user).exists():
+        raise Http404
+    day_from, day_to, query, active = chosen_range(request, LIVE_DAYS)
+    return page(request, "portal/live.html", {
+        **live_context(user, day_from, day_to),
+        "refresh": reverse("live_table") + (f"?{urlencode(query)}" if query else ""),
+        "ranges": range_buttons(active, {}), "custom": active == "custom", "day_from": day_from, "day_to": day_to,
+        "range_text": range_text(day_from, day_to),
+    })
+
+
+@require_safe
+def live_table(request):
+    """Only the table, for the page's own refresh every few seconds. A client whose session
+    ended is sent to the login page as a whole page, not into the table's place."""
+    user = auth.current_user(request)
+    if user is None or user.must_change_password:
+        return HttpResponse(status=204, headers={"HX-Redirect": reverse("login")})
+    if not auth.live_links_for(user).exists():
+        raise Http404
+    day_from, day_to, query, _ = chosen_range(request, LIVE_DAYS)
+    context = live_context(user, day_from, day_to)
+    context["refresh"] = reverse("live_table") + (f"?{urlencode(query)}" if query else "")
+    response = render(request, "portal/_live_table.html", context)
+    add_never_cache_headers(response)
+    return response

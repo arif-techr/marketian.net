@@ -10,7 +10,7 @@ from django.utils import timezone
 # No look-alike characters (l/1, o/0), so a short link can be read out loud or typed from print.
 ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"
 # Paths the app itself uses: never a short link.
-RESERVED = {"admin", "accounts", "app", "login", "logout", "static", "media", "api", "o", "health"}
+RESERVED = {"admin", "accounts", "app", "login", "logout", "static", "media", "api", "o", "health", "internal"}
 
 
 class Link(models.Model):

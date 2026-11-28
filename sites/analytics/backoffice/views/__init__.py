@@ -6,6 +6,7 @@ from .client_users import client_user_activate, client_user_deactivate, client_u
 from .companies import company, company_edit, company_list, service_edit, service_list
 from .feeds import google_ads_ingest, source_feed
 from .home import home, signin, signout
+from .live import live_link_delete, live_link_edit, live_link_list
 from .reports import report_edit, report_list, report_view
 from .sources import source_edit, source_list
 from .uploads import upload, upload_add, upload_import, upload_list
@@ -16,6 +17,7 @@ __all__ = [
     "company", "company_edit", "company_list", "service_edit", "service_list",
     "google_ads_ingest", "source_feed",
     "home", "signin", "signout",
+    "live_link_delete", "live_link_edit", "live_link_list",
     "report_edit", "report_list", "report_view",
     "source_edit", "source_list",
     "upload", "upload_add", "upload_import", "upload_list",

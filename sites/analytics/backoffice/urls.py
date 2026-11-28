@@ -42,6 +42,11 @@ urlpatterns = [
     path("reports/<int:report_id>/edit/", views.report_edit, name="report_edit"),
     path("reports/<int:report_id>/view/", views.report_view, name="report_view"),
 
+    path("live-links/", views.live_link_list, name="live_links"),
+    path("live-links/add/", views.live_link_edit, name="live_link_add"),
+    path("live-links/<int:link_id>/edit/", views.live_link_edit, name="live_link_edit"),
+    path("live-links/<int:link_id>/delete/", views.live_link_delete, name="live_link_delete"),
+
     path("client-users/", views.client_user_list, name="client_users"),
     path("client-users/add/", views.client_user_edit, name="client_user_add"),
     path("client-users/<int:user_id>/edit/", views.client_user_edit, name="client_user_edit"),

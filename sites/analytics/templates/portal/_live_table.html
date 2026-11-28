@@ -1,0 +1,54 @@
+{# The live clicks table. It fetches itself again every 5 seconds (htmx) and swaps itself in, so #}
+{# the numbers move without the client reloading the page. Needs: rows, totals, problem, updated, refresh. #}
+<section class="card flush" id="live-table" hx-get="{{ refresh }}" hx-trigger="every 5s" hx-swap="outerHTML" hx-push-url="false">
+  <div class="card-head">
+    <h2>
+      {% if problem %}<span class="live-dot off" aria-hidden="true"></span> Live numbers are not available right now
+      {% else %}<span class="live-dot" aria-hidden="true"></span> Live{% if updated %} · updated {{ updated }}{% endif %}{% endif %}
+    </h2>
+  </div>
+  {% if problem %}
+    <div class="empty">We could not read the clicks just now. This page keeps trying by itself.</div>
+  {% else %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Link</th><th>Service</th><th class="num">Last 5 minutes</th><th class="num">Last hour</th><th class="num">Today</th>
+            <th class="num">Clicks</th><th class="num">Unique visits</th><th>Last click</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                <strong>{{ row.label }}</strong>{% if row.paused %} <span class="tag warn">Switched off</span>{% endif %}<br>
+                <a class="cell-link" href="{{ row.address }}" target="_blank" rel="noopener noreferrer nofollow" hx-boost="false">{{ row.address }}</a>
+              </td>
+              <td>{{ row.service }}</td>
+              {% if row.known %}
+                <td class="num{% if row.last_5_minutes %} live-now{% endif %}">{{ row.last_5_minutes }}</td>
+                <td class="num">{{ row.last_hour }}</td>
+                <td class="num">{{ row.today }}</td>
+                <td class="num">{{ row.clicks }}</td>
+                <td class="num">{{ row.unique }}</td>
+                <td>{{ row.last_click|default:"—" }}</td>
+              {% else %}
+                <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+        {% if rows|length > 1 %}
+          <tfoot>
+            <tr>
+              <td>Total</td><td></td>
+              <td class="num">{{ totals.last_5_minutes }}</td><td class="num">{{ totals.last_hour }}</td><td class="num">{{ totals.today }}</td>
+              <td class="num">{{ totals.clicks }}</td><td class="num"></td><td></td>
+            </tr>
+          </tfoot>
+        {% endif %}
+      </table>
+    </div>
+  {% endif %}
+</section>

@@ -246,3 +246,10 @@ ol.steps { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; }
 
 /* An ad's content in a report: several short lines, kept as lines. */
 .table td.long-text { white-space: pre-line; min-width: 260px; max-width: 460px; line-height: 1.45; }
+
+/* Live clicks: the dot beside "Live", and a cell that has clicks from the last minutes. */
+.live-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--ok); animation: live-pulse 1.6s ease-in-out infinite; }
+.live-dot.off { background: var(--muted); animation: none; }
+.table td.live-now { color: var(--ok); font-weight: 700; }
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }

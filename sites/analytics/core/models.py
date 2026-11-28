@@ -277,3 +277,27 @@ class ReportAccess(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "report"], name="one_access_row_per_user_and_report")]
+
+
+class LiveLink(models.Model):
+    """A short link of links.marketian.net that one of a service's ads sends people to. Its
+    clicks are not stored here: they are asked from Links when a page is shown (core/live.py)."""
+
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="live_links")
+    slug = models.SlugField(max_length=60)  # the part after the slash, as in Links
+    label = models.CharField(max_length=200, blank=True)
+    is_shared = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["service__company__name", "service__title", "label", "slug"]
+        constraints = [models.UniqueConstraint(fields=["service", "slug"], name="one_live_link_per_service_and_slug")]
+
+    def __str__(self):
+        return f"{self.label or self.slug} ({self.service})"
+
+    @property
+    def address(self):
+        from . import live
+
+        return live.public_address(self.slug)

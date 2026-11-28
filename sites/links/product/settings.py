@@ -151,6 +151,10 @@ LOGIN_URL = "dashboard:login"
 LOGIN_REDIRECT_URL = "shortener:links"
 # Marketian accounts that may use the admin pages (/admin/), comma separated. dashboard/admin_signin.py.
 ADMIN_EMAILS = {email.lower() for email in env_list("ADMIN_EMAILS")}
+# Marketian Analytics reads click numbers with this key (shortener/internal.py). Empty: switched off.
+INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY", "")
+# Whose links it may read: Marketian account emails, comma separated. Empty: the ADMIN_EMAILS.
+ANALYTICS_LINK_OWNERS = {email.lower() for email in env_list("ANALYTICS_LINK_OWNERS")}
 SOCIALACCOUNT_ONLY = True  # no passwords here: the Marketian account is the only way in
 ACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_LOGIN_METHODS = {"email"}

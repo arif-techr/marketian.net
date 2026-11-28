@@ -1,0 +1,7 @@
+{% extends "backoffice/form_page.html" %}
+{% block title %}{% if link %}Edit live link{% else %}Add live link{% endif %}{% endblock %}
+{% block crumb %}<a href="{% url 'live_links' %}">Live links</a>{% endblock %}
+{% block heading %}{% if link %}Edit live link{% else %}Add live link{% endif %}{% endblock %}
+{% block sub %}<p class="sub">A short link from Links that one of this client's ads sends people to.</p>{% endblock %}
+{% block submit %}{% if link %}Save{% else %}Add live link{% endif %}{% endblock %}
+{% block cancel %}<a class="btn" href="{% url 'live_links' %}">Cancel</a>{% endblock %}

@@ -19,6 +19,8 @@ urlpatterns = [
     path("logout/", views.logout, name="logout"),
     path("reports/<slug:slug>/", views.report, name="report"),
     path("reports/<slug:slug>/download.csv", views.report_csv, name="report_csv"),
+    path("live/", views.live_clicks, name="live"),
+    path("live/table/", views.live_table, name="live_table"),
     path("profile/", views.profile, name="profile"),
     path("healthz", healthz),
 ]

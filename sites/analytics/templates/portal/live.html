@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}
+{# Live clicks: the short links used in this client's ads, counted as people click them. #}
+{% block title %}Live clicks{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Live clicks</h1>
+      <p class="sub">Clicks on the links in your ads, counted the moment they happen · “Clicks” and “Unique visits” are for {{ range_text }}</p>
+    </div>
+    <div class="actions">{% include "portal/_range.html" %}</div>
+  </div>
+  {% include "portal/_live_table.html" %}
+  <p class="muted">These are clicks on the ad's link, counted by Marketian. Impressions and cost come from the ad platform
+    and are in your other reports; they arrive later, so the two can differ a little.</p>
+{% endblock %}

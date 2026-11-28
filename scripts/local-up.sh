@@ -117,6 +117,13 @@ if new_env sites/sms; then
 fi
 # The SMS API can't reach *.localhost names from its container; it goes through the proxy.
 [ -n "$(get_kv sites/sms/.env ACCOUNTS_INTERNAL_URL)" ] || set_kv sites/sms/.env ACCOUNTS_INTERNAL_URL http://proxy
+# Live clicks: Analytics reads click numbers from Links with a key both sites share.
+live_key=$(get_kv sites/links/.env INTERNAL_API_KEY)
+[ -n "$live_key" ] || live_key=$(secret)
+set_kv sites/links/.env INTERNAL_API_KEY "$live_key"
+set_kv sites/analytics/.env LINKS_INTERNAL_KEY "$live_key"
+set_kv sites/analytics/.env LINKS_HOST links.localhost
+set_kv sites/analytics/.env LINKS_PUBLIC_URL http://links.localhost
 
 if [ -n "$admin_email" ]; then
   for env in sites/marketian/.env sites/metadata/.env sites/links/.env sites/tracking/web/.env sites/analytics/.env; do

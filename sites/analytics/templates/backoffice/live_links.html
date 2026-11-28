@@ -1,0 +1,55 @@
+{% extends "backoffice/base.html" %}
+{# Live links: short links of links.marketian.net whose clicks a client sees as they happen. #}
+{% block title %}Live links{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Live links</h1>
+      <p class="sub">Short links used in a client's ads. The client sees their clicks as they happen, without waiting for Google or Meta.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'live_link_add' %}">Add live link</a></div>
+  </div>
+
+  {% if not configured %}
+    <p class="notice warn">Live clicks are not switched on yet: this site and Links need the same key
+      (<code>LINKS_INTERNAL_KEY</code> here, <code>INTERNAL_API_KEY</code> in Links). Links you add now show no numbers until then.</p>
+  {% elif problem %}
+    <p class="notice error">{{ problem }}</p>
+  {% endif %}
+
+  <section class="card flush">
+    {% if links %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Company and service</th><th>Name</th><th>Short link</th><th class="num">Today</th><th class="num">Last hour</th><th>Client sees it</th><th></th></tr></thead>
+          <tbody>
+            {% for link in links %}
+              <tr>
+                <td>{{ link.service }}</td>
+                <td><strong>{{ link.label|default:link.slug }}</strong></td>
+                <td>
+                  <a href="{{ link.address }}" target="_blank" rel="noopener noreferrer" hx-boost="false">{{ link.address }}</a>
+                  {% if link.is_missing %}<br><span class="tag error">Not found in Links, or not one of your links</span>{% endif %}
+                </td>
+                <td class="num">{% if link.numbers %}{{ link.numbers.today }}{% else %}–{% endif %}</td>
+                <td class="num">{% if link.numbers %}{{ link.numbers.last_hour }}{% else %}–{% endif %}</td>
+                <td>{% if link.is_shared %}<span class="tag ok">Shared</span>{% else %}<span class="tag">Hidden</span>{% endif %}</td>
+                <td class="num">
+                  <a class="btn btn-small" href="{% url 'live_link_edit' link.pk %}">Edit</a>
+                  <a class="btn btn-small" href="{% url 'live_link_delete' link.pk %}">Remove</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>No live links yet</h2>
+        <p>Make a short link in Links, use it as the address your ad sends people to, then add it here under the client's service.
+          Its clicks then show on the client's “Live clicks” page within seconds.</p>
+        <a class="btn btn-primary" href="{% url 'live_link_add' %}">Add live link</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

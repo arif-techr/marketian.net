@@ -23,7 +23,7 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from django.utils.crypto import constant_time_compare, salted_hmac
 
-from core.models import ClientUser, Report, ReportAccess
+from core.models import ClientUser, LiveLink, Report, ReportAccess
 
 SESSION_KEY = "portal_user"
 HASH_KEY = "portal_user_hash"
@@ -188,3 +188,15 @@ def note_failure(request, email, what="login"):
 
 def clear_failures(request, email, what="login"):
     cache.delete(failure_key(request, email, what))
+
+
+def live_links_for(user):
+    """The live links this client may watch: the shared ones of their own company's services.
+    A client the owner limited to chosen reports sees only the links of those reports' services."""
+    links = LiveLink.objects.filter(
+        service__company_id=user.company_id, service__company__is_active=True, service__is_active=True, is_shared=True,
+    )
+    picked = ReportAccess.objects.filter(user=user)
+    if picked.exists():
+        links = links.filter(service_id__in=picked.values("report__service_id"))
+    return links.select_related("service").order_by("service__title", "label", "slug")

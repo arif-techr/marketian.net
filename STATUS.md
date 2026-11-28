@@ -140,6 +140,11 @@ account + `ADMIN_EMAILS`) and `analytics.` (clients, logins the owner creates; n
 - **The Google Ads feed needs the live server:** Google runs the script on its own servers, which can't reach
   `admin.localhost`. It has only been tried with the script run against stand-ins and its post sent to the
   local site, never in a real Google Ads account.
+- **Live clicks (28 Nov, not deployed):** a client's `/live/` page shows the clicks on the short links
+  (links.marketian.net) used in their ads, refreshed every 5 seconds; set up in Admin → Live links. Google's own
+  numbers can't be real time (they are 1-3 hours behind at Google), so this is the real-time part. To switch it
+  on on the server: `bash scripts/enable-live-clicks.sh <your Marketian account email>` (rebuilds Links and
+  Analytics, gives both the same key).
 - **Not built yet (tasks 8-9):** the Meta Marketing API feed, the site README.
 - **Try it on a PC:** `scripts/local-up.sh you@example.com`, then
   `docker compose -f docker-compose.local.yml exec analytics python manage.py seed_demo_analytics`

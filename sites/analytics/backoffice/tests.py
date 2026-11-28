@@ -11,7 +11,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Campaign, ClientUser, Company, DataSource, MatchRule, MetricRow, Report, ReportAccess, Service, Upload
+from core.models import Campaign, ClientUser, Company, DataSource, LiveLink, MatchRule, MetricRow, Report, ReportAccess, Service, Upload
 from core.tests import factories
 
 User = get_user_model()
@@ -1149,8 +1149,9 @@ class WholeBackOfficeTests(Screens):
         ReportAccess.objects.create(user=user, report=report)
         upload = Upload.objects.create(source=source, uploaded_by=self.staff)
         upload.file.save("report.csv", ContentFile(GOOGLE_CSV.encode("utf-8")))
+        live_link = LiveLink.objects.create(service=service, slug="eid-sale")
         ids = {"company_id": service.company.pk, "service_id": service.pk, "rule_id": rule.pk, "report_id": report.pk,
-               "user_id": user.pk, "source_id": source.pk, "upload_id": upload.pk}
+               "user_id": user.pk, "source_id": source.pk, "upload_id": upload.pk, "link_id": live_link.pk}
         post_only = {"campaigns_assign", "client_user_activate", "upload_import"}
 
         for name, keys in named_pages():

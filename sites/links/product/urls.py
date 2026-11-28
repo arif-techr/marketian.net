@@ -5,6 +5,7 @@ from django.views.static import serve
 
 from bio import views as bio
 from dashboard.admin_signin import admin_login
+from shortener import internal
 from shortener import views as shortener
 
 # The admin pages sign in with the Marketian account, like everything else (no admin password).
@@ -15,6 +16,8 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("app/page/", include("bio.urls")),
     path("app/", include("shortener.urls")),
+    # Click numbers for Marketian Analytics, opened with INTERNAL_API_KEY (shortener/internal.py).
+    path("internal/link-stats/", internal.link_stats),
     # Bio page photos (WhiteNoise only serves the app's own files).
     re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
     path("", include("dashboard.urls")),

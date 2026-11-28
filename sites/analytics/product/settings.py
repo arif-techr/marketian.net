@@ -207,3 +207,9 @@ LOGGING = {
 
 # The largest post that isn't a file: the Google Ads feed sends a day of rows as JSON.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# Live clicks (core/live.py): the Links site is asked over the private Docker network.
+LINKS_INTERNAL_URL = os.getenv("LINKS_INTERNAL_URL", "http://links:8000").rstrip("/")
+LINKS_INTERNAL_KEY = os.getenv("LINKS_INTERNAL_KEY", "")  # the same as INTERNAL_API_KEY in sites/links/.env
+LINKS_HOST = os.getenv("LINKS_HOST", "links.marketian.net")  # the host name Links answers to
+LINKS_PUBLIC_URL = os.getenv("LINKS_PUBLIC_URL", "https://links.marketian.net").rstrip("/")

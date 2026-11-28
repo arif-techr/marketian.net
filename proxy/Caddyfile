@@ -30,6 +30,9 @@ links.marketian.net {
 	request_body {
 		max_size 10MB
 	}
+	# Only Marketian Analytics asks for these, over the private network, never through here.
+	@internal path /internal/*
+	respond @internal 404
 	reverse_proxy links:8000
 }
 

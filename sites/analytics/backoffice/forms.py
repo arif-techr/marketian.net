@@ -8,10 +8,12 @@ import json
 
 from django import forms
 from django.db import transaction
+from django.utils import timezone
 from django.utils.text import slugify
 
+from core import live
 from core.columns import columns_for
-from core.models import Campaign, ClientUser, Company, DataSource, MatchRule, Report, ReportAccess, Service
+from core.models import Campaign, ClientUser, Company, DataSource, LiveLink, MatchRule, Report, ReportAccess, Service
 
 MAX_CSV_BYTES = 10 * 1024 * 1024
 
@@ -387,3 +389,48 @@ class UploadForm(forms.Form):
         if file.size > MAX_CSV_BYTES:
             raise forms.ValidationError("That file is larger than 10 MB. Export fewer days at a time.")
         return file
+
+
+# --- Live links -----------------------------------------------------------------------------------
+
+class LiveLinkForm(forms.ModelForm):
+    """A short link of Links under a client's service. The short name may be pasted as the whole
+    address. When Links can be asked, a name it doesn't answer for is refused here."""
+
+    slug = forms.CharField(
+        label="Short link", max_length=300,
+        help_text="The short link, or only its name: links.marketian.net/eid-sale or eid-sale. It must be one of your own links.",
+    )
+
+    class Meta:
+        model = LiveLink
+        fields = ["service", "slug", "label", "is_shared"]
+        labels = {"service": "Company and service", "label": "Name the client sees", "is_shared": "Show it to the client"}
+        help_texts = {"label": "For example “Eid sale: Facebook ad”. Empty: the link's own title."}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["service"].queryset = services_to_pick()
+        self.fields["service"].empty_label = "Choose a company and service"
+
+    def clean_slug(self):
+        slug = live.clean_slug(self.cleaned_data["slug"])
+        if not slug or len(slug) > 60 or not all(letter.isalnum() or letter in "-_" for letter in slug):
+            raise forms.ValidationError("That is not a short link name. Use the part after the slash, for example eid-sale.")
+        if not live.configured():
+            return slug  # can't be checked yet; the list page says so
+        today = timezone.localdate()
+        try:
+            answer = live.fetch([slug], today, today)
+        except live.Unavailable as problem:
+            raise forms.ValidationError(f"This could not be checked: {problem}") from problem
+        if slug in answer["missing"]:
+            raise forms.ValidationError("Links has no short link with this name among your own links.")
+        return slug
+
+    def clean(self):
+        data = super().clean()
+        service, slug = data.get("service"), data.get("slug")
+        if service and slug and LiveLink.objects.filter(service=service, slug=slug).exclude(pk=self.instance.pk).exists():
+            self.add_error("slug", "This service already has that short link.")
+        return data
