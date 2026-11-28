@@ -26,7 +26,8 @@ echo "==> Building and starting"
 docker compose up -d --build --remove-orphans "$@"
 
 echo "==> Reloading proxy config"
-docker compose exec -T proxy caddy reload --config /etc/caddy/Caddyfile
+# From the file on disk, not the one inside the container (see scripts/reload-proxy.sh).
+bash scripts/reload-proxy.sh
 
 docker image prune -f >/dev/null
 docker compose ps

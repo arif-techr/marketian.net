@@ -11,10 +11,9 @@
 #   2. creates the "analytics" database on the shared PostgreSQL
 #   3. registers "admin" with the Marketian account (staff sign-in)
 #   4. builds and starts the analytics container, and waits until it answers
-#   5. checks the new Caddyfile, then makes the proxy use it
+#   5. checks the new Caddyfile and reloads the proxy with it (no restart)
 #   6. asks both addresses for their health page over HTTPS
-# No other site is rebuilt or restarted. If the proxy has to be restarted to see the new
-# Caddyfile, every site is unreachable for a few seconds. Safe to run again.
+# No other site is rebuilt or restarted, and the proxy is not restarted. Safe to run again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -107,16 +106,10 @@ done
   || die "analytics did not become healthy (docker compose logs --tail 50 analytics). The proxy was not touched."
 
 echo "==> 5. Proxy"
-docker run --rm -v "$PWD/proxy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 \
-  || die "proxy/Caddyfile has a mistake in it. The proxy was not touched; analytics runs but has no address yet."
-if docker compose exec -T proxy grep -q '^admin\.marketian\.net' /etc/caddy/Caddyfile 2>/dev/null; then
-  docker compose exec -T proxy caddy reload --config /etc/caddy/Caddyfile
-  echo "    reloaded (no interruption)"
-else
-  # git pull replaced the file, and the running proxy still holds the old one.
-  echo "    restarting the proxy: every site is unreachable for a few seconds"
-  docker compose restart proxy
-fi
+# Hands the file on disk to the running proxy after checking it: no restart, no interruption.
+bash scripts/reload-proxy.sh \
+  || die "The proxy kept its old settings; analytics runs but has no address yet."
+echo "    reloaded (no interruption)"
 
 echo "==> 6. Checking the two addresses"
 failed=0

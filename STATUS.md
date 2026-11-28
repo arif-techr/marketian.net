@@ -14,6 +14,22 @@ marketian.net (+ marketain.net), accounts., metadata., links. and wa.marketian.n
 SSH from the PC that has the key: `ssh -i ~/.ssh/marketian_vps root@201.18.200.226`. On another PC,
 make a new key and add it in hPanel → VPS → SSH keys (keys are per PC; never copy the private key around).
 
+## Also on this server, outside this repo (found 28 Nov)
+
+Two other projects run on the same VPS and use this repo's proxy (they join the `web-proxy` network):
+
+- **ainiloy.com** (+ `api.ainiloy.com`): `/opt/portfolio`, Compose project `portfolio`.
+- **sms.marketian.net is live** from `/opt/mzsms` (Compose project `smsflow`, the hivesms-lab code), not from
+  `sites/sms` in this repo. Its admin: `https://sms.marketian.net/admin`.
+
+Their deploy scripts write their blocks into `/opt/sites/proxy/Caddyfile` on the server. Those blocks are now in
+this repo's `proxy/Caddyfile` too. Rules that follow from this:
+
+- Reload the proxy only with `scripts/reload-proxy.sh` (`deploy.sh` does). The old way reloaded the file inside
+  the container, which is stale there and would have taken ainiloy.com and sms.marketian.net offline.
+- If `git pull` on the server refuses because `proxy/Caddyfile` changed there, copy the server's blocks into the
+  repo first. Never `git checkout` that file on the server unchecked.
+
 ## Continue on another PC
 
 ```bash
@@ -125,7 +141,10 @@ account + `ADMIN_EMAILS`) and `analytics.` (clients, logins the owner creates; n
 - **Try it on a PC:** `scripts/local-up.sh you@example.com`, then
   `docker compose -f docker-compose.local.yml exec analytics python manage.py seed_demo_analytics`
   (prints two client logins) → http://admin.localhost and http://analytics.localhost.
-- Not in the root `docker-compose.yml` or the live Caddyfile: not live.
+- **Going live:** switched on in the root `docker-compose.yml` and `proxy/Caddyfile`. First time on the server:
+  `bash scripts/go-live-analytics.sh <your Marketian account email>` (settings, database, sign-in, start,
+  proxy). Until that has run there, **do not run `deploy.sh`** on the server: it stops at the missing
+  `sites/analytics/.env`.
 
 ## Being built
 
